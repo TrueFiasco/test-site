@@ -1,0 +1,52 @@
+// Firestore rules for the booking calendar.
+//
+// To use them: Firebase console, Firestore Database, Rules. Replace what is
+// there with this file, put your own User UID where it says, and Publish.
+// Then open the admin page and sign in, so it can fill the list of booked
+// times. The order matters: see booking/BOOKING_SETUP_README.md.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only you. Your User UID is in the Firebase console: Authentication,
+    // Users, the "User UID" column. Paste it between the quotes.
+    // Being signed in is not enough on its own: unless sign-up is switched
+    // off, anyone can make themselves an account on a Firebase project.
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.uid == 'PASTE-YOUR-USER-UID-HERE';
+    }
+
+    // Bookings hold names, emails, phone numbers and notes.
+    // Anyone can make one. Only you can read, change or delete them.
+    match /bookings/{bookingId} {
+      allow create: if request.resource.data.keys().hasAll(['service', 'date', 'time', 'dateTime', 'name', 'email', 'createdAt', 'status'])
+                    && request.resource.data.status == 'confirmed';
+      allow read, update, delete: if isAdmin();
+    }
+
+    // The booked times and nothing else: no name, no email. The booking page
+    // reads these to see which times are free. A time is claimed by creating
+    // its document, and a document can only be created once, so two people
+    // cannot take the same time.
+    match /slots/{slotId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['dateTime', 'createdAt'])
+                    && request.resource.data.dateTime is string
+                    && request.resource.data.createdAt is string;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Days off. Anyone can read them, so the reason you type is public.
+    match /blockedDates/{dateId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

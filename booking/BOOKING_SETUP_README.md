@@ -51,31 +51,24 @@ I've created a complete booking system for your TRUE FIASCO website with:
 
 ### Step 3: Set Up Security Rules
 
-1. In Firestore Database, click the **"Rules"** tab
-2. Replace the rules with this:
+The rules are in `booking/firestore.rules`. They let anyone make a booking,
+let only you read bookings, and keep the booked times in a separate list
+(`slots`) that holds no names or emails.
 
-```javascript
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    
-    // Bookings - anyone can read and create
-    match /bookings/{bookingId} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasAll(['service', 'date', 'time', 'name', 'email', 'createdAt', 'status']);
-      allow update, delete: if request.auth != null;
-    }
-    
-    // Blocked dates - anyone can read, only admin can write
-    match /blockedDates/{dateId} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-  }
-}
-```
+1. In Authentication, open the **Users** tab and copy your own **User UID**
+   (you create the account in Step 7: do that first if you have not).
+2. In Firestore Database, click the **Rules** tab.
+3. Replace what is there with the contents of `booking/firestore.rules`.
+4. Put your User UID where it says `PASTE-YOUR-USER-UID-HERE`.
+5. Click **Publish**.
+6. Straight away, open the admin page and sign in. It fills the list of
+   booked times from the bookings you already have. Until you do, times that
+   are already booked look free on the booking page.
+7. In Authentication, open **Settings**, then **User actions**, and untick
+   **Enable create (sign-up)**. Otherwise anyone can make themselves an
+   account on the project.
 
-3. Click **"Publish"**
+Use the rules in that file and no earlier version of them.
 
 ### Step 4: Get Your Firebase Config
 

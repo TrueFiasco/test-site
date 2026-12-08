@@ -91,23 +91,30 @@ async function loadBookings() {
     }
     
     try {
+        // The public list of booked times is read first, then the bookings.
+        // In that order, every time in the list has its booking in hand.
+        const slotDocs = await readSlots();
+
         const snapshot = await db.collection('bookings')
             .orderBy('dateTime', 'desc')
             .get();
-        
+
         allBookings = snapshot.docs.map(doc => ({
             id: doc.id,
             ...doc.data()
         }));
-        
+
         console.log('✅ Loaded bookings:', allBookings.length);
-        
+
         // Update stats
         updateStats();
-        
+
         // Render table
         renderBookingsTable();
-        
+
+        // Put the public list of booked times right
+        await syncSlots(slotDocs);
+
     } catch (error) {
         console.error('❌ Failed to load bookings:', error);
         document.getElementById('bookingsLoading').textContent = 'Failed to load bookings';
@@ -126,47 +133,67 @@ function renderBookingsTable() {
         return;
     }
     
+    // Anyone can make a booking, so nothing typed into one is ever put on the
+    // page as HTML: every value goes in as plain text.
     allBookings.forEach(booking => {
         const row = document.createElement('tr');
-        
-        // Format date
-        const date = new Date(booking.dateTime);
-        const dateStr = date.toLocaleDateString('en-GB', { 
-            weekday: 'short', 
-            year: 'numeric', 
-            month: 'short', 
-            day: 'numeric' 
+
+        // The date and time come from the moment that was booked, in UK time
+        const start = new Date(booking.dateTime);
+        const valid = !Number.isNaN(start.getTime());
+        const clock = moment => moment.toLocaleTimeString('en-GB', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+            timeZone: 'Europe/London'
         });
-        
-        // Format time
-        const timeStr = `${booking.time.toString().padStart(2, '0')}:00 - ${(booking.time + 1).toString().padStart(2, '0')}:00`;
-        
+        const dateStr = valid ? start.toLocaleDateString('en-GB', {
+            weekday: 'short',
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            timeZone: 'Europe/London'
+        }) : '-';
+        const timeStr = valid ? `${clock(start)} - ${clock(new Date(start.getTime() + 3600000))}` : '-';
+
         // Service type
         const serviceStr = booking.service === 'discovery' ? 'Discovery Call' : 'TouchDesigner Lesson';
-        
+
+        [dateStr, timeStr, serviceStr, booking.name, booking.email, booking.phone || '-'].forEach(value => {
+            const cell = document.createElement('td');
+            cell.textContent = value == null ? '-' : String(value);
+            row.appendChild(cell);
+        });
+
         // Status badge
-        const statusClass = booking.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled';
-        const statusBadge = `<span class="status-badge ${statusClass}">${booking.status}</span>`;
-        
+        const statusCell = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'status-badge ' + (booking.status === 'confirmed' ? 'status-confirmed' : 'status-cancelled');
+        badge.textContent = booking.status == null ? '-' : String(booking.status);
+        statusCell.appendChild(badge);
+        row.appendChild(statusCell);
+
         // Action button (only if confirmed)
-        const actionBtn = booking.status === 'confirmed' 
-            ? `<button class="action-btn" onclick="cancelBooking('${booking.id}')">Cancel</button>`
-            : '-';
-        
-        row.innerHTML = `
-            <td>${dateStr}</td>
-            <td>${timeStr}</td>
-            <td>${serviceStr}</td>
-            <td>${booking.name}</td>
-            <td>${booking.email}</td>
-            <td>${booking.phone || '-'}</td>
-            <td>${statusBadge}</td>
-            <td>${actionBtn}</td>
-        `;
-        
+        const actionCell = document.createElement('td');
+        if (booking.status === 'confirmed') {
+            const button = document.createElement('button');
+            button.className = 'action-btn';
+            button.textContent = 'Cancel';
+            button.addEventListener('click', () => cancelBooking(booking.id));
+            actionCell.appendChild(button);
+        } else {
+            actionCell.textContent = '-';
+        }
+        row.appendChild(actionCell);
+
+        // What the booking is about, and anything they wrote: hover over the row
+        if (booking.notes) {
+            row.title = String(booking.notes);
+        }
+
         tbody.appendChild(row);
     });
-    
+
     loading.style.display = 'none';
     table.style.display = 'table';
 }
@@ -197,13 +224,108 @@ async function cancelBooking(bookingId) {
         });
         
         console.log('✅ Booking cancelled:', bookingId);
-        
-        // Reload bookings
+
+        // Reload bookings. This also frees the time on the public calendar:
+        // see syncSlots.
         await loadBookings();
         
     } catch (error) {
         console.error('❌ Failed to cancel booking:', error);
         alert('Failed to cancel booking. Please try again.');
+    }
+}
+
+// ==========================================
+// THE PUBLIC LIST OF BOOKED TIMES
+// ==========================================
+// The booking page cannot read bookings: they hold names and emails. It reads
+// "slots" instead, one document for each booked time with nothing else in it.
+// Every time this page loads the bookings it puts that list right: a time is
+// added for each confirmed booking still to come, and a time with no
+// confirmed booking behind it is removed. Cancelling a booking frees its time
+// this way.
+
+// The name of a time in the list. booking/booking.js makes the same names.
+function slotIdFor(dateTime) {
+    const iso = new Date(dateTime).toISOString();
+    return iso.slice(0, 4) + iso.slice(5, 7) + iso.slice(8, 10) + 'T' + iso.slice(11, 13) + iso.slice(14, 16) + 'Z';
+}
+
+// The times in the list from an hour ago onwards. null when the database
+// still has its first rules and there is no list, undefined when it could
+// not be read: in both cases the list is left alone.
+async function readSlots() {
+    try {
+        const from = new Date(Date.now() - 3600000).toISOString();
+        const snapshot = await db.collection('slots').where('dateTime', '>=', from).get();
+        return snapshot.docs;
+    } catch (error) {
+        if (error.code === 'permission-denied') {
+            return null;
+        }
+        console.error('❌ Failed to read the list of booked times:', error);
+        return undefined;
+    }
+}
+
+async function syncSlots(slotDocs) {
+    if (!slotDocs) {
+        return;
+    }
+
+    // The times that should be in the list
+    const from = Date.now() - 3600000;
+    const wanted = new Map();
+    allBookings.forEach(booking => {
+        const start = Date.parse(booking.dateTime);
+        if (booking.status === 'confirmed' && !Number.isNaN(start) && start >= from) {
+            wanted.set(slotIdFor(start), new Date(start).toISOString());
+        }
+    });
+
+    const listed = new Set(slotDocs.map(doc => doc.id));
+    let added = 0;
+    let freed = 0;
+    let failed = 0;
+
+    for (const [id, dateTime] of wanted) {
+        if (listed.has(id)) continue;
+        try {
+            await db.collection('slots').doc(id).set({
+                dateTime: dateTime,
+                createdAt: new Date().toISOString()
+            });
+            added++;
+        } catch (error) {
+            // Refused means it is there already: someone booked it a moment ago
+            if (error.code !== 'permission-denied') failed++;
+        }
+    }
+
+    for (const doc of slotDocs) {
+        if (wanted.has(doc.id)) continue;
+        try {
+            await db.collection('slots').doc(doc.id).delete();
+            freed++;
+        } catch (error) {
+            failed++;
+        }
+    }
+
+    console.log('✅ Booked times checked:', { added: added, freed: freed, failed: failed });
+
+    const status = document.getElementById('slotStatus');
+    if (!status) return;
+    if (added || freed || failed) {
+        const parts = [];
+        if (added) parts.push(`${added} marked as booked`);
+        if (freed) parts.push(`${freed} freed`);
+        if (failed) parts.push(`${failed} could not be changed: reload the page to try again`);
+        status.className = failed ? 'message error' : 'message success';
+        status.textContent = `Booking calendar updated. Times: ${parts.join(', ')}.`;
+        status.style.display = 'block';
+    } else {
+        status.style.display = 'none';
     }
 }
 
@@ -263,14 +385,25 @@ function renderBlockedDatesList() {
             day: 'numeric' 
         });
         
-        item.innerHTML = `
-            <div>
-                <div style="font-size: 1.1rem; margin-bottom: 0.3rem;">${dateStr}</div>
-                <div style="opacity: 0.7; font-size: 0.9rem;">${blocked.reason || 'No reason specified'}</div>
-            </div>
-            <button class="action-btn" onclick="unblockDate('${blocked.id}')">Unblock</button>
-        `;
-        
+        // Built as plain text, like the bookings table
+        const text = document.createElement('div');
+        const dateLine = document.createElement('div');
+        dateLine.style.cssText = 'font-size: 1.1rem; margin-bottom: 0.3rem;';
+        dateLine.textContent = dateStr;
+        const reasonLine = document.createElement('div');
+        reasonLine.style.cssText = 'opacity: 0.7; font-size: 0.9rem;';
+        reasonLine.textContent = blocked.reason ? String(blocked.reason) : 'No reason specified';
+        text.appendChild(dateLine);
+        text.appendChild(reasonLine);
+
+        const button = document.createElement('button');
+        button.className = 'action-btn';
+        button.textContent = 'Unblock';
+        button.addEventListener('click', () => unblockDate(blocked.id));
+
+        item.appendChild(text);
+        item.appendChild(button);
+
         container.appendChild(item);
     });
     

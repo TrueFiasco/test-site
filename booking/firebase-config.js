@@ -44,34 +44,9 @@ try {
 // ==========================================
 // FIRESTORE SECURITY RULES
 // ==========================================
-// Copy these rules to your Firestore Rules tab in Firebase Console:
-/*
-
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    
-    // Bookings collection - anyone can read and create
-    match /bookings/{bookingId} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasAll(['service', 'date', 'time', 'name', 'email', 'createdAt', 'status']);
-      allow update, delete: if request.auth != null; // Only authenticated users (admin)
-    }
-    
-    // Blocked dates - anyone can read, only admin can write
-    match /blockedDates/{dateId} {
-      allow read: if true;
-      allow write: if request.auth != null; // Only authenticated users (admin)
-    }
-    
-    // Admin settings - only admin can access
-    match /settings/{settingId} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-
-*/
+// The rules are in booking/firestore.rules. Copy that file into the Rules tab
+// of Firestore in the Firebase Console, with your own User UID in it.
+// Use that file and no earlier version of the rules.
 
 // ==========================================
 // FIRESTORE DATA STRUCTURE
@@ -82,8 +57,8 @@ COLLECTION: bookings
 Document structure:
 {
   service: "discovery" | "lesson",
-  date: "2025-01-15" (ISO date string),
-  time: 14 (hour in 24h format),
+  date: "2025-01-15" (the day in the UK),
+  time: 14 (the hour in the UK, 24h format),
   dateTime: "2025-01-15T14:00:00.000Z" (full ISO datetime),
   name: "John Doe",
   email: "john@example.com",
@@ -91,6 +66,16 @@ Document structure:
   notes: "Looking to learn TouchDesigner basics" | null,
   createdAt: "2025-01-10T10:30:00.000Z",
   status: "confirmed" | "cancelled"
+}
+
+COLLECTION: slots
+One document for each booked time, and nothing else in it. The booking page
+reads these: it cannot read the bookings. The document's name is the moment
+booked, such as 20250115T1400Z. The admin page keeps the list in step.
+Document structure:
+{
+  dateTime: "2025-01-15T14:00:00.000Z",
+  createdAt: "2025-01-10T10:30:00.000Z"
 }
 
 COLLECTION: blockedDates

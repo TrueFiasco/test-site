@@ -10,7 +10,9 @@ const bookingState = {
     selectedTime: null,
     currentMonth: new Date(),
     blockedDates: [], // Admin-blocked dates
-    bookings: [] // Existing bookings
+    bookings: [], // No longer filled: the page keeps nobody's details
+    bookedStarts: [], // The moments already booked, in milliseconds
+    usesSlots: false // true when the database has the list of booked times
 };
 
 // Configuration
@@ -24,6 +26,8 @@ const CONFIG = {
     daysAvailable: [0, 1, 2, 3, 4, 5, 6], // All days (0=Sunday, 6=Saturday)
     maxAdvanceBooking: 90 // days
 };
+
+const SLOT_TAKEN = 'This time slot was just booked. Please choose another time.';
 
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
@@ -366,22 +370,15 @@ async function loadBookingData() {
     }
     
     try {
-        // Load existing bookings
-        const bookingsSnapshot = await db.collection('bookings')
-            .where('status', '==', 'confirmed')
-            .get();
-        
-        bookingState.bookings = bookingsSnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
+        // Load the times already booked
+        bookingState.bookedStarts = await fetchBookedStarts();
         
         // Load blocked dates
         const blockedSnapshot = await db.collection('blockedDates').get();
         bookingState.blockedDates = blockedSnapshot.docs.map(doc => doc.data().date);
         
         console.log('✅ Loaded booking data:', {
-            bookings: bookingState.bookings.length,
+            bookedTimes: bookingState.bookedStarts.length,
             blockedDates: bookingState.blockedDates.length
         });
         
@@ -390,25 +387,82 @@ async function loadBookingData() {
     }
 }
 
+// The times already booked, as moments in milliseconds.
+// The page reads "slots", a list with one entry for each booked time and no
+// name or email in it. If that list cannot be read, the database has not been
+// given the rules in booking/firestore.rules yet, and the page reads the
+// bookings as it did before.
+async function fetchBookedStarts() {
+    const times = docs => docs
+        .map(doc => Date.parse(doc.data().dateTime))
+        .filter(time => !Number.isNaN(time));
+
+    try {
+        const from = new Date(Date.now() - CONFIG.sessionDuration * 60000).toISOString();
+        const slots = await db.collection('slots').where('dateTime', '>=', from).get();
+        bookingState.usesSlots = true;
+        return times(slots.docs);
+    } catch (error) {
+        if (error.code !== 'permission-denied') {
+            throw error;
+        }
+    }
+
+    bookingState.usesSlots = false;
+    const bookings = await db.collection('bookings')
+        .where('status', '==', 'confirmed')
+        .get();
+    return times(bookings.docs);
+}
+
+// The name of a booked time in the list, such as 20250115T1400Z.
+// admin/admin.js makes the same names.
+function slotId(start) {
+    const iso = new Date(start).toISOString();
+    return iso.slice(0, 4) + iso.slice(5, 7) + iso.slice(8, 10) + 'T' + iso.slice(11, 13) + iso.slice(14, 16) + 'Z';
+}
+
 async function submitBooking(bookingData) {
     if (!window.db) {
         throw new Error('Firebase not initialized. Please contact support.');
     }
     
     try {
-        // Double-check that slot is still available
-        const existingBooking = await db.collection('bookings')
-            .where('date', '==', bookingData.date)
-            .where('time', '==', bookingData.time)
-            .where('status', '==', 'confirmed')
-            .get();
-        
-        if (!existingBooking.empty) {
-            throw new Error('This time slot was just booked. Please choose another time.');
+        // Double-check that slot is still available. This also finds out
+        // which rules the database has now.
+        const start = Date.parse(bookingData.dateTime);
+        bookingState.bookedStarts = await fetchBookedStarts();
+        if (isStartBooked(start)) {
+            throw new Error(SLOT_TAKEN);
         }
-        
-        // Create booking in Firebase
-        await db.collection('bookings').add(bookingData);
+
+        if (bookingState.usesSlots) {
+            // The time and the booking are saved together or not at all. A
+            // time's entry can only be created once, so if someone else took
+            // it a moment ago the whole save is refused.
+            const batch = db.batch();
+            batch.set(db.collection('slots').doc(slotId(start)), {
+                dateTime: bookingData.dateTime,
+                createdAt: bookingData.createdAt
+            });
+            batch.set(db.collection('bookings').doc(), bookingData);
+
+            try {
+                await batch.commit();
+            } catch (saveError) {
+                let taken = false;
+                try {
+                    bookingState.bookedStarts = await fetchBookedStarts();
+                    taken = isStartBooked(start);
+                } catch (ignored) {
+                    // The first error is the one to report
+                }
+                throw taken ? new Error(SLOT_TAKEN) : saveError;
+            }
+        } else {
+            // Create booking in Firebase
+            await db.collection('bookings').add(bookingData);
+        }
         
         console.log('✅ Booking saved to Firebase');
         
@@ -468,13 +522,15 @@ function isDateBlocked(date) {
 }
 
 function isTimeSlotBooked(date, hour) {
-    const dateString = date.toISOString().split('T')[0];
-    
-    return bookingState.bookings.some(booking => 
-        booking.date === dateString && 
-        booking.time === hour &&
-        booking.status === 'confirmed'
-    );
+    const start = new Date(date);
+    start.setHours(hour, 0, 0, 0);
+    return isStartBooked(start.getTime());
+}
+
+// A time is taken if a session already booked overlaps it
+function isStartBooked(start) {
+    const length = CONFIG.sessionDuration * 60000;
+    return bookingState.bookedStarts.some(booked => Math.abs(booked - start) < length);
 }
 
 // Export for potential external use
