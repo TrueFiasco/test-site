@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truchet Tiles, Shambala 2024 | TRUE FIASCO</title>
+    <meta name="description" content="Truchet Tiles: an interactive projection wall at Shambala Festival 2024. A Kinect picks up visitors' silhouettes and reveals layers of a multi-scale tiling.">
+    <meta property="og:title" content="Truchet Tiles, Shambala 2024 | TRUE FIASCO">
+    <meta property="og:description" content="Truchet Tiles: an interactive projection wall at Shambala Festival 2024. A Kinect picks up visitors' silhouettes and reveals layers of a multi-scale tiling.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://truefiasco.org/work/shambala-2024/media/still-2.jpg">
+    <link rel="preload" href="../../fonts/spyagencycond.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="../../shared/site.css?v=4">
+</head>
+<body>
+    <a href="../../" class="site-mark" aria-label="TRUE FIASCO home"><span>TRUE FIASCO</span></a>
+
+    <nav class="floating-nav" aria-label="Main">
+        <a href="../../work/" class="nav-btn" aria-current="page">Work</a>
+        <a href="../../services/" class="nav-btn">Services</a>
+        <a href="../../#tutorials" class="nav-btn">Tutorials</a>
+        <a href="../../#contact" class="nav-btn">Contact</a>
+    </nav>
+
+    <main class="page narrow">
+        <p class="crumbs"><a href="../">Work</a> / Truchet Tiles</p>
+        <h1>Truchet Tiles</h1>
+        <p class="kicker">Shambala Festival · August 2024</p>
+        <p class="lead">An interactive projection wall: OTTER's piece for the evenings at Shambala 2024. I built the TouchDesigner system and, with their team, the screen it ran on. It ran for five nights.</p>
+
+        <video class="loop" autoplay muted loop playsinline preload="metadata" poster="media/poster.jpg" width="1280" height="720" aria-label="Silent loop: people in silhouette moving in front of a projected wall of grey and white tiling at night">
+            <source src="media/loop.mp4" type="video/mp4">
+        </video>
+        <p class="caption">14 seconds, no sound. The last shot is from the other side of the screen, where the outlines are easiest to see.</p>
+
+        <h2>What people saw</h2>
+        <p>A wall of grey and white tiling, lit up in a field after dark. Stand in front of it and the pattern changes inside your outline: your body shows up as a patch of finer tiles, and it moves when you do.</p>
+        <p>Most of the footage is people waving their arms at a wall. That was the idea.</p>
+
+        <h2>How it worked</h2>
+        <p>A Kinect v2 depth camera picks up visitors' silhouettes. In TouchDesigner, each silhouette decides which layer of a multi-scale Truchet tiling is shown, so a person reads as a region of smaller tiles inside the larger pattern.</p>
+        <p>The picture was rear-projected onto a large screen from my own projector. I built and installed the screen and the projector rigging with the OTTER team.</p>
+        <p>It ran for five nights with no engineer present during the show. It was switched on and off by hand each day, by choice, because the space had another use in the daytime.</p>
+        <p>The kit was a Kinect, a projector in a weatherproof box and a laptop. The first build took about four hours. After that the screen did two jobs: it closed off OTTER's daytime quest area at night, and it gave them a big presence while they were closed. It was built so that one person could put up the screen, Kinect, projector and laptop each evening in under 20 minutes, and take them down in about 30.</p>
+
+        <dl class="facts">
+            <dt>What</dt><dd>Interactive projection wall</dd>
+            <dt>Where</dt><dd>Shambala Festival</dd>
+            <dt>When</dt><dd>August 2024, five nights</dd>
+            <dt>With</dt><dd>OTTER</dd>
+            <dt>Built with</dt><dd>TouchDesigner, Kinect v2, rear projection</dd>
+        </dl>
+
+        <h2>Stills</h2>
+        <div class="stills">
+            <figure>
+                <img src="media/still-1.jpg" alt="One person in silhouette walking past the lit tiling wall" width="1600" height="900" loading="lazy">
+                <figcaption>Up close, the tiling changes scale across the wall.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/still-2.jpg" alt="A figure with arms stretched out in front of the wall, with others watching" width="1600" height="900" loading="lazy">
+                <figcaption>Arms out. The standard first move.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/still-3.jpg" alt="The screen seen from behind, with body-shaped patches of fine tiles inside the larger pattern" width="1600" height="900" loading="lazy">
+                <figcaption>From behind the screen: each patch of fine tiles is a person.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/still-4.jpg" alt="The whole screen and its frame standing on grass at night" width="1600" height="900" loading="lazy">
+                <figcaption>The screen and its frame.</figcaption>
+            </figure>
+        </div>
+
+        <section class="closing">
+            <h2>I build this kind of thing</h2>
+            <p>Sensor-driven, projected, built in TouchDesigner, and made to run without me standing next to it.</p>
+            <div class="cta-row">
+                <a class="btn primary" href="../../services/interactive/">Interactive installations</a>
+                <a class="btn" href="../../?subject=Festival+enquiry#contact">Festival enquiry</a>
+                <a class="btn" href="../../booking/">Book a free call</a>
+                <a class="btn" href="../">More work</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>TRUE FIASCO</span>
+        <a href="../../work/">Work</a>
+        <a href="../../services/">Services</a>
+        <a href="../../#tutorials">Tutorials</a>
+        <a href="../../booking/">Book</a>
+        <a href="../../#contact">Contact</a>
+        <span class="spacer"></span>
+        <a href="https://www.instagram.com/true_fiasco/" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/in/true-fiasco-42b9a343b/" rel="noopener">LinkedIn</a>
+    </footer>
+
+    <script src="../../shared/site.js?v=2"></script>
+</body>
+</html>

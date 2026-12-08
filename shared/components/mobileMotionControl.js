@@ -57,12 +57,10 @@ class MobileMotionControl {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     if (!isMobile) return;
     
-    console.log('🎯 Initializing FIXED Mobile Motion Control - Gravity as Position Control');
     
     this.isSupported = 'DeviceOrientationEvent' in window;
     
     if (!this.isSupported) {
-      console.log('❌ Device orientation not supported');
       return;
     }
     
@@ -76,7 +74,6 @@ class MobileMotionControl {
     }
     
     if (hasStoredConsent) {
-      console.log('✅ Found stored motion consent - enabling glass-attached mode');
       this.isPermissionGranted = true;
       this.startGlassAttachedDetection();
       this.autoEnableMotionControl();
@@ -84,10 +81,8 @@ class MobileMotionControl {
     }
     
     if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      console.log('📱 iOS device detected - showing permission prompt');
       this.showPermissionPrompt();
     } else {
-      console.log('📱 Android device - enabling glass-attached mode with stored consent');
       this.isPermissionGranted = true;
       this.startGlassAttachedDetection();
       this.autoEnableMotionControl();
@@ -96,34 +91,28 @@ class MobileMotionControl {
   }
   
   autoEnableMotionControl() {
-    console.log('🎯 Starting auto-enable motion control process...');
     
     this.isActive = true;
     
     // Enable device orientation in enhanced shader
     if (this.tesseractShader && typeof this.tesseractShader.enableDeviceOrientation === 'function') {
       const result = this.tesseractShader.enableDeviceOrientation();
-      console.log(`🪟 Glass-Attached mode auto-enabled via enhanced shader: ${result}`);
     } else if (this.tesseractShader && typeof this.tesseractShader.enableMotionControl === 'function') {
       // Fallback for compatibility
       const result = this.tesseractShader.enableMotionControl();
-      console.log(`🪟 Glass-Attached mode auto-enabled via fallback method: ${result}`);
     }
     
     // Set global variables for motion control logic
     if (typeof window !== 'undefined') {
       window.currentSection = window.currentSection || 0;
       window.tutorialOpen = window.tutorialOpen || false;
-      console.log(`🌍 Global state set - Section: ${window.currentSection}, Tutorial: ${window.tutorialOpen}`);
     }
     
     // Auto-calibrate after brief delay
     setTimeout(() => {
       this.calibrateOrientation();
-      console.log('🪟 Auto-calibration complete - glass-attached mode ready');
     }, 1500);
     
-    console.log('🎯 Glass-Attached motion control auto-enabled and ready');
   }
   
   // Permission methods (unchanged)
@@ -157,7 +146,6 @@ class MobileMotionControl {
       const response = await DeviceOrientationEvent.requestPermission();
       
       if (response === 'granted') {
-        console.log('✅ Motion permission granted - enabling glass-attached mode');
         this.isPermissionGranted = true;
         
         localStorage.setItem('motionControlConsent', 'granted');
@@ -166,7 +154,6 @@ class MobileMotionControl {
         this.hidePermissionPrompt();
         this.autoEnableMotionControl();
       } else {
-        console.log('❌ Motion permission denied');
         localStorage.setItem('motionControlConsent', 'denied');
         this.handlePermissionDenied();
       }
@@ -177,7 +164,6 @@ class MobileMotionControl {
   }
   
   declinePermission() {
-    console.log('👤 User declined motion control');
     localStorage.setItem('motionControlConsent', 'declined');
     this.hidePermissionPrompt();
   }
@@ -190,14 +176,12 @@ class MobileMotionControl {
   
   handlePermissionDenied() {
     this.hidePermissionPrompt();
-    console.log('📱 Using touch controls as fallback');
   }
   
   // CHANGED: Glass-Attached Detection System
   startGlassAttachedDetection() {
     if (!this.isPermissionGranted) return;
     
-    console.log('🪟 Starting Glass-Attached detection system (position-based)');
     window.addEventListener('deviceorientation', this.handleGlassAttachedOrientation.bind(this));
     
     if (this.indicator) {
@@ -237,7 +221,6 @@ class MobileMotionControl {
       }, 100);
     }
     
-    console.log('🪟 Glass-Attached mode calibrated and ready');
   }
   
   toggleMotionControl() {
@@ -259,10 +242,8 @@ class MobileMotionControl {
       if (typeof this.tesseractShader.toggleDeviceOrientationControl === 'function') {
         if (this.isActive) {
           this.tesseractShader.enableDeviceOrientation();
-          console.log('🪟 Glass-Attached motion control ENABLED');
         } else {
           this.tesseractShader.disableDeviceOrientation();
-          console.log('🪟 Glass-Attached motion control DISABLED');
         }
       } else if (typeof this.tesseractShader.toggleMotionControl === 'function') {
         // Fallback compatibility
@@ -297,7 +278,6 @@ class MobileMotionControl {
       const motionButton = document.getElementById('motion-control-toggle');
       if (motionButton && window.controlPanelRenderer) {
         window.controlPanelRenderer.updateMotionControlButton(motionButton);
-        console.log('🎛️ Forced motion control button update');
       }
     }, 500);
   }

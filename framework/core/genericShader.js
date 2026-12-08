@@ -21,7 +21,6 @@ class GenericShader {
     this.parameterMap = new Map(); // Maps parameter IDs to uniform names
     this.parameterValues = new Map(); // Current values
     
-    console.log(`🎯 GenericShader created for: ${canvasId}`);
   }
 
   // ==========================================
@@ -89,7 +88,6 @@ class GenericShader {
   static setMotionConsent(granted) {
     try {
       localStorage.setItem('tutorial_motion_consent', granted.toString());
-      console.log(`📱 Motion consent saved: ${granted}`);
     } catch (e) {
       console.warn('Could not save motion consent');
     }
@@ -101,7 +99,6 @@ class GenericShader {
   static clearMotionConsent() {
     try {
       localStorage.removeItem('tutorial_motion_consent');
-      console.log('📱 Motion consent cleared');
     } catch (e) {
       console.warn('Could not clear motion consent');
     }

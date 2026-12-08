@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- CHANGE: the title and the description. -->
+  <title>Tutorial title | TRUE FIASCO</title>
+  <meta name="description" content="One sentence: what the reader builds, and with what.">
+  <!-- REMOVE this line when the tutorial is finished. -->
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="../../framework/styles/tutorial.css" />
+</head>
+<body>
+  <!-- Opening screen. For a picture behind it, add the class has-image and
+       style="background-image: url('assets/hero.jpg')". -->
+  <div class="tutorial-hero" id="heroSection">
+    <button type="button" class="nav-btn close-btn hero-leave" data-leave-tutorial aria-label="Leave the tutorial">×</button>
+    <h1>Tutorial title</h1>
+    <p>One or two lines: what the reader builds.</p>
+    <div class="hero-stages" aria-hidden="true">
+      <span data-stage="data">Data</span><span>→</span><span data-stage="programming">Programming</span><span>→</span><span data-stage="art">Art</span>
+    </div>
+    <button type="button" class="hero-start" data-start-tutorial>Start the tutorial</button>
+  </div>
+
+  <!-- Framework -->
+  <script src="../../framework/core/contentBlockManager.js"></script>
+  <script src="../../framework/core/hotspotManager.js"></script>
+  <script src="../../framework/core/sectionScrollNavigator.js"></script>
+  <script src="../../framework/core/tutorialPage.js"></script>
+  <script src="../../shared/components/mobileSwipeGestures.js"></script>
+
+  <!-- This tutorial -->
+  <script src="./content.js"></script>
+  <script src="./hotspots.js"></script>
+
+  <script>
+    new TutorialPage({
+      content: window.TutorialContent,
+      hotspots: window.TutorialHotspots
+    }).start();
+  </script>
+</body>
+</html>

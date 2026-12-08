@@ -64,7 +64,6 @@ class TesseractShader extends GenericShader {
     // Auto-register parameters
     this.registerTesseractParameters();
     
-    console.log('🎯 FIXED TesseractShader - Position-based device orientation');
   }
 
   // Auto-register parameters (unchanged)
@@ -74,12 +73,10 @@ class TesseractShader extends GenericShader {
       config.parameters.forEach(param => {
         this.registerParameter(param.id, param.uniformName, param.default);
       });
-      console.log('✅ Auto-registered Tesseract parameters from config');
     } else {
       this.registerParameter('fov', 'u_fov', 7.0);
       this.registerParameter('perspective', 'u_perspective', 2.3);
       this.registerParameter('cameraZ', 'u_cameraZ', 10.0);
-      console.log('✅ Fallback parameter registration complete');
     }
   }
 
@@ -91,7 +88,6 @@ class TesseractShader extends GenericShader {
       this.setupHeroControls();
       this.startAnimation();
       this.isInitialized = true;
-      console.log('✅ TesseractShader initialized successfully');
     } catch (error) {
       console.error('❌ Failed to initialize TesseractShader:', error);
       throw error;
@@ -322,13 +318,11 @@ class TesseractShader extends GenericShader {
 
   enableDeviceOrientation() {
     if (!this.isMobile || !this.canUseMotion()) {
-      console.log('📱 Device orientation not available');
       return false;
     }
     
     this.deviceOrientationEnabled = true;
     this.rotationSource = 'combined';
-    console.log('🪟 FIXED: Position-based device orientation enabled');
     return true;
   }
 
@@ -342,7 +336,6 @@ class TesseractShader extends GenericShader {
     this.angles.cameraRy = 0;
     this.angles.cameraRz = 0;
     
-    console.log('🪟 FIXED: Position-based device orientation disabled');
   }
 
   // CHANGED: Update device orientation as POSITION (not velocity)
@@ -354,7 +347,6 @@ class TesseractShader extends GenericShader {
     this.deviceOrientationInput.ry = input.ry || 0;
     this.deviceOrientationInput.rz = input.rz || 0;
     
-    console.log('🪟 Device orientation input (POSITION):', this.deviceOrientationInput);
   }
 
   // Touch gesture input (velocity-based, unchanged)
@@ -606,7 +598,6 @@ class TesseractShader extends GenericShader {
       }
     }
     
-    console.log(`🎛️ ${axis.toUpperCase()} velocity ${this.velocityEnabled[axis] ? 'enabled' : 'disabled'}`);
     return this.velocityEnabled[axis];
   }
 
@@ -629,7 +620,6 @@ class TesseractShader extends GenericShader {
     this.deviceOrientationInput = { rx: 0, ry: 0, rz: 0 };
     this.touchInput = { rwx: 0, rwy: 0 };
     
-    console.log('🔄 All rotations reset to zero');
   }
 
   resetAll() {
@@ -647,7 +637,6 @@ class TesseractShader extends GenericShader {
     
     this.xAxisInverted = false;
     
-    console.log('🔄 All parameters reset');
   }
 
   // Event handlers and other methods (unchanged)
@@ -671,7 +660,6 @@ class TesseractShader extends GenericShader {
   }
 
   setupHeroControls() {
-    console.log('✅ Using main controls panel for hero section');
   }
 
   startAnimation() {
@@ -696,7 +684,6 @@ class TesseractShader extends GenericShader {
     const touch = event.touches[0];
     this.touchStartX = touch.clientX;
     this.touchStartY = touch.clientY;
-    console.log('Touch start for separated 4D gestures');
   }
 
   onTouchMove(event) {
@@ -722,7 +709,6 @@ class TesseractShader extends GenericShader {
   onTouchEnd(event) {
     if (this.isTouchOnButton(event)) return;
     event.preventDefault();
-    console.log('Touch end for separated 4D gestures');
   }
 
   onMouseMove(event) {
@@ -756,7 +742,6 @@ class TesseractShader extends GenericShader {
       if (closeButton && closeButton.contains(event.target)) return;
       
       event.preventDefault();
-      console.log('Canvas clicked - opening tutorial');
       this.onTutorialOpen();
     }
   }
@@ -828,7 +813,6 @@ class TesseractShader extends GenericShader {
       this.touchInput = { rwx: 0, rwy: 0 };
     }
     
-    console.log(`🎯 Touch gesture control: ${this.touchGestureEnabled ? 'enabled' : 'disabled'}`);
     return this.touchGestureEnabled;
   }
 
@@ -849,7 +833,6 @@ class TesseractShader extends GenericShader {
       this.angles.cameraRz = 0;
     }
     
-    console.log(`🎯 All camera controls: ${newState ? 'enabled' : 'disabled'}`);
     return newState;
   }
 
@@ -868,7 +851,6 @@ class TesseractShader extends GenericShader {
 
   toggleXAxisInvert() {
     this.xAxisInverted = !this.xAxisInverted;
-    console.log(`🎯 X-axis inversion: ${this.xAxisInverted ? 'enabled' : 'disabled'}`);
     return this.xAxisInverted;
   }
 
@@ -903,7 +885,6 @@ class TesseractShader extends GenericShader {
       }
     }
     
-    console.log('🧹 TesseractShader destroyed');
   }
 }
 
@@ -914,7 +895,6 @@ if (typeof module !== 'undefined' && module.exports) {
   window.TesseractShader = TesseractShader;
 }
 
-console.log('✅ FIXED TesseractShader ready - Position-based device orientation!');
 
 /**
  * 🪟 GLASS-ATTACHED EFFECT COMPLETE - BOTH ISSUES FIXED!

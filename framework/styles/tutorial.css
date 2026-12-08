@@ -1,0 +1,5 @@
+/* Everything a tutorial page needs, in the order it has to load.
+   A tutorial with styles of its own imports this first. */
+@import 'tutorial-framework.css';
+@import 'themes/cyber-theme.css';
+@import 'tutorial-hotspots.css';

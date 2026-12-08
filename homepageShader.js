@@ -12,7 +12,6 @@ class HomepageTesseractShader extends TesseractShader {
     this.titleFont = options.titleFont || 'Spy Agency';
     this.subtitleFont = options.subtitleFont || 'Orbitron';
     
-    console.log('🎯 HomepageTesseractShader with custom text:', this.customTitle);
   }
 
   /**
@@ -61,7 +60,6 @@ class HomepageTesseractShader extends TesseractShader {
       ctx.fillText(this.customSubtitle, centerX, subtitleY);
     }
     
-    console.log(`✅ Custom text texture created: "${this.customTitle}" / "${this.customSubtitle}"`);
     
     return new THREE.CanvasTexture(canvas);
   }
@@ -102,13 +100,11 @@ class HomepageTesseractShader extends TesseractShader {
       config.parameters.forEach(param => {
         this.registerParameter(param.id, param.uniformName, param.default);
       });
-      console.log('✅ Auto-registered homepage parameters from config');
     } else {
       // Fallback registration
       this.registerParameter('fov', 'u_fov', 7.0);
       this.registerParameter('perspective', 'u_perspective', 2.3);
       this.registerParameter('cameraZ', 'u_cameraZ', 10.0);
-      console.log('✅ Fallback parameter registration complete');
     }
   }
 
@@ -125,7 +121,6 @@ class HomepageTesseractShader extends TesseractShader {
       if (controlsPanel && controlsPanel.contains(event.target)) return;
       
       event.preventDefault();
-      console.log('Homepage canvas clicked - triggering scroll to tutorials');
       
       // Execute the provided callback (scroll to tutorials)
       if (this.onTutorialOpen && typeof this.onTutorialOpen === 'function') {
@@ -145,7 +140,6 @@ class HomepageTesseractShader extends TesseractShader {
     this.createTesseractTextTexture().then(newTexture => {
       if (this.uniforms && this.uniforms.u_textTexture) {
         this.uniforms.u_textTexture.value = newTexture;
-        console.log(`✅ Text updated to: "${newTitle}" / "${newSubtitle}"`);
       }
     });
   }
@@ -158,4 +152,3 @@ if (typeof module !== 'undefined' && module.exports) {
   window.HomepageTesseractShader = HomepageTesseractShader;
 }
 
-console.log('✅ HomepageTesseractShader ready with custom text support!');

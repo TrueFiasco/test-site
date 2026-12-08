@@ -3,7 +3,7 @@
 // To use them: Firebase console, Firestore Database, Rules. Replace what is
 // there with this file, put your own User UID where it says, and Publish.
 // Then open the admin page and sign in, so it can fill the list of booked
-// times. The order matters: see booking/BOOKING_SETUP_README.md.
+// times. The order matters: publish them only once the site that reads the list is live.
 
 rules_version = '2';
 service cloud.firestore {

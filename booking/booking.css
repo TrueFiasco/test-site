@@ -1,0 +1,357 @@
+/*
+ * The booking page. The site's look comes from shared/site.css; this file
+ * holds only what booking needs: the choice buttons, the calendar, the
+ * times and the form.
+ */
+
+[hidden] {
+    display: none !important;
+}
+
+.booking button,
+.booking input,
+.booking select,
+.booking textarea {
+    font-family: 'Orbitron', Arial, sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.025em;
+}
+
+.booking :focus-visible,
+.result :focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 3px;
+}
+
+.step {
+    margin-top: 3rem;
+}
+
+.step h2 {
+    margin-top: 0;
+}
+
+/* ---------- Notices ---------- */
+
+.notice {
+    max-width: 46rem;
+    padding: 1rem 1.4rem;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 107, 107, 0.45);
+    background: rgba(255, 107, 107, 0.1);
+    font-size: 1.05rem;
+}
+
+/* ---------- Step 1: a call or a lesson ---------- */
+
+.choice-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    max-width: 46rem;
+}
+
+.choice {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.3rem 1.5rem;
+    background: var(--card);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    color: #fff;
+    font-size: 1.15rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.choice:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(78, 205, 196, 0.55);
+}
+
+.choice.selected {
+    background: rgba(78, 205, 196, 0.16);
+    border-color: var(--teal);
+}
+
+.choice-price {
+    color: var(--coral);
+    white-space: nowrap;
+}
+
+.choice-detail {
+    max-width: 46rem;
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 20px;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.choice-detail p:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Step 2: the calendar ---------- */
+
+.month-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 34rem;
+    margin-bottom: 1rem;
+}
+
+.month-nav h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: center;
+}
+
+.month-nav button {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+
+.month-nav button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.month-nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+.calendar-head,
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+    max-width: 34rem;
+}
+
+.calendar-head span {
+    text-align: center;
+    padding: 0.4rem 0;
+    font-size: 0.85rem;
+    color: var(--teal);
+}
+
+.calendar-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.calendar-day:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(78, 205, 196, 0.55);
+}
+
+.calendar-day:disabled {
+    opacity: 0.28;
+    cursor: default;
+}
+
+.calendar-day.full:disabled {
+    opacity: 0.45;
+    text-decoration: line-through;
+}
+
+.calendar-day.today {
+    border-color: var(--coral);
+}
+
+.calendar-day.selected {
+    background: rgba(78, 205, 196, 0.28);
+    border-color: var(--teal);
+}
+
+/* ---------- Step 3: the times ---------- */
+
+.times {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 0.6rem;
+    max-width: 46rem;
+}
+
+.time-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.8rem 0.5rem;
+    background: var(--card);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    color: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.time-slot:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(78, 205, 196, 0.55);
+}
+
+.time-slot.selected {
+    background: rgba(78, 205, 196, 0.28);
+    border-color: var(--teal);
+}
+
+.time-slot:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.time-slot.booked .time-main {
+    text-decoration: line-through;
+}
+
+.time-main {
+    font-size: 1.1rem;
+}
+
+.time-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.times .note {
+    grid-column: 1 / -1;
+}
+
+/* ---------- Step 4: the form ---------- */
+
+.summary {
+    max-width: 46rem;
+    padding: 1rem 1.4rem;
+    border-radius: 14px;
+    border: 1px solid rgba(78, 205, 196, 0.4);
+    background: rgba(78, 205, 196, 0.1);
+}
+
+.booking-form {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 34rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    margin-bottom: 0.4rem;
+    color: var(--teal);
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 0.9rem 1rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.form-group select option {
+    background: #151515;
+    color: #fff;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--teal);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.booking-form .btn {
+    justify-self: start;
+    cursor: pointer;
+    font-family: 'Orbitron', Arial, sans-serif;
+}
+
+.booking-form .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+}
+
+.trap {
+    display: none;
+}
+
+/* ---------- After booking ---------- */
+
+.result {
+    margin-top: 3rem;
+    padding: 2.25rem 2rem;
+    border-radius: 30px;
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(78, 205, 196, 0.1));
+}
+
+.result:focus {
+    outline: none;
+}
+
+.result h2 {
+    margin-top: 0;
+}
+
+.result .cta-row {
+    margin-bottom: 0;
+}
+
+.result button.btn {
+    cursor: pointer;
+    font-family: 'Orbitron', Arial, sans-serif;
+}
+
+@media (max-width: 768px) {
+    .calendar-head,
+    .calendar {
+        gap: 0.25rem;
+    }
+
+    .calendar-day {
+        font-size: 0.9rem;
+        border-radius: 9px;
+    }
+
+    .result {
+        padding: 1.75rem 1.25rem;
+    }
+}

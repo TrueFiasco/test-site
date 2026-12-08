@@ -295,4 +295,5 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = TesseractHotspots;
 } else if (typeof window !== 'undefined') {
   window.TesseractHotspots = TesseractHotspots;
+  window.TutorialHotspots = TesseractHotspots;
 }

@@ -65,6 +65,10 @@
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
   
+  /* Height of the image panel at the bottom of a tutorial section.
+     It shrinks on short windows so more of the text fits above it. */
+  --tutorial-image-height: clamp(200px, 38vh, 400px);
+  
   /* Transitions */
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
@@ -210,20 +214,94 @@ body {
   will-change: transform;
 }
 
+/* A section is exactly as tall as the space it has, and scrolls inside it
+   when its text is taller. sectionScrollNavigator.js drives that scrolling
+   from the mouse wheel and the keyboard. */
 .tutorial-section {
   min-width: 100vw;
-  min-height: calc(100vh - 60px);
+  height: 100%;
+  min-height: 0;
   padding: var(--spacing-sm) var(--spacing-xl) var(--spacing-xl) var(--spacing-xl);
   display: flex;
   flex-direction: column;
   position: relative;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--widget-border) transparent;
   background: linear-gradient(180deg, var(--bg-secondary) 0%, #191b1f 50%, #191b1f 100%);
   z-index: 5;
 }
 
+/* A section with an image ends where the image panel begins, so no text and
+   no part of the scroll bar is hidden behind the panel. */
 .tutorial-section.has-background-image {
-  padding-bottom: 360px;
+  height: calc(100% - var(--tutorial-image-height));
+  padding-bottom: var(--spacing-md);
+}
+
+.tutorial-section::-webkit-scrollbar {
+  width: 8px;
+}
+
+.tutorial-section::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tutorial-section::-webkit-scrollbar-thumb {
+  background: var(--widget-border);
+  border-radius: 4px;
+}
+
+.tutorial-section::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+
+/* Shown at the bottom of the text while there is more below.
+   Created and placed by sectionScrollNavigator.js. */
+.section-scroll-cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 10px;
+  background: linear-gradient(180deg, rgba(25, 27, 31, 0) 0%, rgba(25, 27, 31, 0.96) 75%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  z-index: 30;
+}
+
+.section-scroll-cue.visible {
+  opacity: 1;
+}
+
+.section-scroll-cue-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--primary-color);
+  background: var(--bg-tertiary);
+  color: var(--primary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: none;
+  transition: background var(--transition-normal);
+}
+
+.section-scroll-cue.visible .section-scroll-cue-btn {
+  pointer-events: auto;
+}
+
+.section-scroll-cue-btn:hover {
+  background: var(--widget-button-bg);
 }
 
 .section-layout {
@@ -285,7 +363,7 @@ body {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 400px;
+  height: var(--tutorial-image-height);
   background: rgb(25, 27, 31);
   border-radius: 10px 10px 0 0;
   overflow: hidden;
@@ -800,6 +878,10 @@ p {
 
 /* === MOBILE RESPONSIVE STYLES === */
 @media (max-width: 768px) {
+
+  :root {
+    --tutorial-image-height: min(250px, 40vh);
+  }
    
   /* ===============================================================
      FIXED: FRAMEWORK SETTINGS BUTTON POSITIONING (ULTRA HIGH PRIORITY)
@@ -925,8 +1007,7 @@ p {
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 250px !important;
-    max-height: 40vh;
+    height: var(--tutorial-image-height) !important;
     background: rgb(25, 27, 31);
     border-radius: 10px 10px 0 0;
     overflow: hidden;
@@ -960,13 +1041,8 @@ p {
   /* === TUTORIAL SECTION ADJUSTMENTS === */
   .tutorial-section {
     padding: var(--spacing-xs) var(--spacing-md) var(--spacing-md) var(--spacing-md);
-    min-height: calc(100vh - 80px);
     overflow-y: auto;
     overflow-x: hidden;
-  }
-  
-  .tutorial-section.has-background-image {
-    padding-bottom: 270px !important;
   }
 
   .section-layout {
@@ -1039,6 +1115,21 @@ p {
 
 /* === DESKTOP SPECIFIC STYLES === */
 @media (min-width: 769px) {
+  /* No blank space after the last line of a section, so a section whose
+     text fits the window has nothing to scroll. */
+  .tutorial-section > .section-layout,
+  .tutorial-section > .section-full {
+    margin-bottom: 0;
+  }
+
+  .section-left > :last-child,
+  .section-right > :last-child,
+  .section-center > :last-child,
+  .section-full > :last-child,
+  .tutorial-section .content-block > :last-child {
+    margin-bottom: 0;
+  }
+
   .section-left {
     flex: 2 1 66.666%;
     max-width: 66.666%;
@@ -1077,13 +1168,8 @@ p {
 
 /* === EXTRA SMALL MOBILE STYLES === */
 @media (max-width: 480px) {
-  .static-image-container {
-    height: 200px !important;
-    max-height: 35vh;
-  }
-
-  .tutorial-section.has-background-image {
-    padding-bottom: 220px !important;
+  :root {
+    --tutorial-image-height: min(200px, 35vh);
   }
 
   .tutorial-title {
@@ -1343,4 +1429,339 @@ p {
     right: auto !important;
     z-index: 2000 !important;
   }
+}
+
+/* ===================================================================
+   TUTORIAL PAGE CHROME
+   Styles for what framework/core/tutorialPage.js builds: the stage
+   badge, the grouped progress dots, the ending, draft markers and the
+   plain opening screen for a tutorial with no shader.
+   =================================================================== */
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Stages: data, programming, art --- */
+:root {
+  --stage-data: var(--primary-color);
+  --stage-programming: var(--secondary-color);
+  --stage-art: var(--accent-color);
+}
+
+[data-stage="data"] { --stage-color: var(--stage-data); }
+[data-stage="programming"] { --stage-color: var(--stage-programming); }
+[data-stage="art"] { --stage-color: var(--stage-art); }
+
+.stage-badge {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  top: -0.15em;
+  margin-right: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--stage-color, var(--text-secondary));
+  font-size: 0.7rem;
+  font-weight: normal;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stage-badge[hidden] {
+  display: none;
+}
+
+/* --- Progress dots, grouped by stage --- */
+.progress-bar {
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.6);
+}
+
+button.progress-dot {
+  border: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+}
+
+.progress-dot:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.progress-dot[data-stage] {
+  background: color-mix(in srgb, var(--stage-color) 30%, var(--bg-tertiary));
+}
+
+.progress-dot[data-stage].active {
+  background: var(--stage-color);
+  box-shadow: 0 0 10px var(--stage-color);
+}
+
+.progress-stage {
+  margin-left: 0.6rem;
+  color: var(--stage-color, var(--text-muted));
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.55;
+  user-select: none;
+  transition: opacity var(--transition-normal);
+}
+
+.progress-stage:first-child {
+  margin-left: 0;
+}
+
+.progress-stage.current {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .progress-stage {
+    display: none;
+  }
+}
+
+/* --- The shader's settings cog belongs to the opening screen only --- */
+html body.tutorial-open div#settings-toggle.settings-toggle {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* --- A section with no picture: the text gets the whole height --- */
+.static-image-container.is-empty {
+  display: none;
+}
+
+/* --- Three columns of text --- */
+@media (min-width: 769px) {
+  .section-layout.triple > .section-left,
+  .section-layout.triple > .section-center,
+  .section-layout.triple > .section-right {
+    flex: 1 1 0;
+    max-width: none;
+  }
+}
+
+/* --- After the last section --- */
+.tutorial-ending {
+  position: relative;
+  z-index: 20;
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.tutorial-ending p {
+  margin-bottom: var(--spacing-sm);
+}
+
+.tutorial-ending .ending-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-bottom: 0;
+}
+
+.ending-links a,
+.ending-links button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border-glow);
+  border-radius: 999px;
+  background: none;
+  color: var(--primary-color);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ending-links a:hover,
+.ending-links button:hover {
+  background: var(--hover-bg);
+}
+
+/* --- Draft tutorials --- */
+.draft-flag {
+  align-self: center;
+  padding: 0.2rem 0.7rem;
+  border: 1px dashed var(--warning-color);
+  border-radius: 999px;
+  color: var(--warning-color);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A draft section says what picture it still needs */
+.tutorial-image.tutorial-image-needed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  border: 2px dashed var(--widget-border);
+  border-radius: 10px 10px 0 0;
+  background: rgb(25, 27, 31);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.tutorial-image-needed p {
+  max-width: 48rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* A note to the author inside a draft */
+.tutorial-section mark.jake,
+.tutorial-hero mark.jake {
+  padding: 0.05rem 0.35rem;
+  border: 1px dashed var(--warning-color);
+  border-radius: 4px;
+  background: rgba(255, 165, 0, 0.12);
+  color: var(--warning-color);
+}
+
+/* --- Opening screen for a tutorial with no shader --- */
+.tutorial-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 5rem 1.5rem 4rem 1.5rem;
+  background: var(--hero-bg);
+  background-size: cover;
+  background-position: center;
+  text-align: center;
+  cursor: pointer;
+}
+
+.tutorial-hero.has-image::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10, 10, 10, 0.6), rgba(10, 10, 10, 0.85));
+}
+
+.tutorial-hero > * {
+  position: relative;
+}
+
+.tutorial-hero h1 {
+  margin-bottom: 1rem;
+  color: var(--primary-color);
+  font-family: 'Spy Agency', 'Orbitron', Arial, sans-serif;
+  font-size: clamp(2.2rem, 7vw, 6rem);
+  font-weight: normal;
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 30px var(--shadow-glow);
+}
+
+.tutorial-hero p {
+  max-width: 44rem;
+  color: var(--text-secondary);
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  line-height: 1.6;
+}
+
+.tutorial-hero .hero-stages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0.5rem 0;
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.tutorial-hero .hero-stages span {
+  color: var(--stage-color, var(--text-muted));
+}
+
+.tutorial-hero .hero-start {
+  margin-top: 2rem;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border: 2px solid var(--border-glow);
+  border-radius: 50px;
+  background: var(--hover-bg);
+  color: var(--primary-color);
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.tutorial-hero .hero-start:hover,
+.tutorial-hero .hero-start:focus-visible {
+  background: var(--active-bg);
+  color: var(--text-primary);
+}
+
+.tutorial-hero .hero-leave {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+}
+
+/* A start button for the keyboard: off screen until it has focus */
+.skip-start {
+  position: absolute;
+  left: -9999px;
+  bottom: 12%;
+  z-index: 200;
+  padding: var(--spacing-md) var(--spacing-xl);
+  border: 2px solid var(--border-glow);
+  border-radius: 50px;
+  background: var(--bg-primary);
+  color: var(--primary-color);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.skip-start:focus {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* --- Sub-headings inside a section are hidden by default (see TYPOGRAPHY).
+   A tutorial can ask for them with showSubheadings: true. --- */
+body.show-subheadings .tutorial-section h3,
+body.show-subheadings .tutorial-section h4 {
+  display: block !important;
+  margin: 0.9rem 0 0.35rem 0;
+  color: var(--primary-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+body.show-subheadings .tutorial-section h4 {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
 }

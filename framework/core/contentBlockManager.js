@@ -213,17 +213,14 @@ class ContentBlockManager {
     if (block.content) {
       // Embedded HTML content (preferred) - process images with correct basePath
       htmlContent = this._processEmbeddedImages(block.content);
-      console.log('📝 Rendering embedded HTML content');
     } else if (block.source) {
       // External source file (fallback)
       htmlContent = await this._loadContent(block.source);
-      console.log('📁 Rendering external HTML content from:', block.source);
     } else {
       throw new Error('HTML block must specify either content or source');
     }
 
     container.innerHTML = htmlContent;
-    console.log('✅ HTML content rendered, container children:', container.children.length);
     return container;
   }
 
@@ -469,7 +466,6 @@ class ContentBlockManager {
    * Handle widget button actions - GitHub-optimized
    */
   _handleWidgetAction(action, widgetId) {
-    console.log(`🎛️ Widget action: ${action} for widget: ${widgetId}`);
     
     const widgetData = this.activeWidgets.get(widgetId);
     if (!widgetData) {
@@ -496,7 +492,6 @@ class ContentBlockManager {
    * Open GitHub file in new tab
    */
   _openGitHubFile(widgetData) {
-    console.log('🐙 Opening GitHub file:', widgetData.githubURL);
     
     if (widgetData.githubURL) {
       window.open(widgetData.githubURL, '_blank', 'noopener,noreferrer');
@@ -514,7 +509,6 @@ class ContentBlockManager {
    * Open widget content in fullscreen modal
    */
   _openFullscreenModal(widgetData) {
-    console.log('🖥️ Opening fullscreen modal for:', widgetData.title);
     
     // Create fullscreen modal
     const modal = document.createElement('div');
@@ -599,7 +593,6 @@ class ContentBlockManager {
    * Copy widget content to clipboard
    */
   async _copyWidgetContent(widgetData) {
-    console.log('📋 Copying content for:', widgetData.title);
     
     let textToCopy = '';
     
@@ -718,7 +711,6 @@ class ContentBlockManager {
   async _fetchContent(url) {
     const resolvedUrl = this._resolvePath(url);
     
-    console.log(`🔗 Fetching: ${resolvedUrl}`);
     
     const response = await fetch(resolvedUrl);
     

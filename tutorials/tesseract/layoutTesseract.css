@@ -9,6 +9,9 @@
 /* === THEME (Cyber theme for tech tutorials) === */
 @import '../../framework/styles/themes/cyber-theme.css';
 
+/* === HOTSPOTS (the dots on the pictures and their dialogs) === */
+@import '../../framework/styles/tutorial-hotspots.css';
+
 /* === TUTORIAL-SPECIFIC STYLES (Only for Tesseract) === */
 @import 'tesseract-specific.css';
 

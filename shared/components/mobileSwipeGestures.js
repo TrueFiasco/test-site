@@ -33,7 +33,6 @@ class MobileSwipeGestures {
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     if (!isMobile) return;
     
-    console.log('🎯 Initializing mobile swipe gestures');
     
     document.addEventListener('touchstart', this.handleTouchStart.bind(this), { passive: false });
     document.addEventListener('touchmove', this.handleTouchMove.bind(this), { passive: false });
@@ -45,7 +44,7 @@ class MobileSwipeGestures {
     const tutorialOpen = window.tutorialOpen || false;
     const currentSection = window.currentSection || 0;
     
-    if (!tutorialOpen || currentSection < 1 || currentSection > 14) {
+    if (!tutorialOpen || currentSection < 1 || currentSection > (window.tutorialSectionCount || 14)) {
       return true;
     }
     
@@ -93,7 +92,6 @@ class MobileSwipeGestures {
       isTracking: true
     };
     
-    console.log('📱 Swipe tracking started');
   }
   
   handleTouchMove(event) {
@@ -139,37 +137,30 @@ class MobileSwipeGestures {
     
     this.touchData.isTracking = false;
     
-    console.log('📱 Swipe ended: deltaX=' + deltaX + ', deltaY=' + deltaY + ', velocity=' + velocity.toFixed(2) + ', valid=' + isValidGesture);
   }
   
   validateGesture(deltaX, deltaY, distance, velocity, duration) {
     if (Date.now() - this.lastSwipeTime < this.config.debounceTime) {
-      console.log('❌ Swipe ignored: too soon after last swipe');
       return false;
     }
     
     if (this.isTransitioning) {
-      console.log('❌ Swipe ignored: transition in progress');
       return false;
     }
     
     if (distance < this.config.minDistance) {
-      console.log('❌ Swipe ignored: distance ' + distance + ' < ' + this.config.minDistance);
       return false;
     }
     
     if (deltaY > this.config.maxVerticalDrift) {
-      console.log('❌ Swipe ignored: vertical drift ' + deltaY + ' > ' + this.config.maxVerticalDrift);
       return false;
     }
     
     if (velocity < this.config.minVelocity) {
-      console.log('❌ Swipe ignored: velocity ' + velocity.toFixed(2) + ' < ' + this.config.minVelocity);
       return false;
     }
     
     if (duration < this.config.minDuration || duration > this.config.maxDuration) {
-      console.log('❌ Swipe ignored: duration ' + duration + ' outside bounds [' + this.config.minDuration + ', ' + this.config.maxDuration + ']');
       return false;
     }
     
@@ -187,10 +178,9 @@ class MobileSwipeGestures {
       canSwipe = currentSection > 1;
     } else {
       targetSection = currentSection + 1;
-      canSwipe = currentSection < 14;
+      canSwipe = currentSection < (window.tutorialSectionCount || 14);
     }
     
-    console.log('📱 Processing ' + direction + ' swipe: ' + currentSection + ' → ' + targetSection + ', canSwipe: ' + canSwipe);
     
     if (canSwipe) {
       this.executeSwipeNavigation(targetSection);

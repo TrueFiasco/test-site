@@ -1,6 +1,8 @@
 /**
- * Tesseract Tutorial Content Configuration - Updated with Expanded Sections
- * Content-only configuration - hotspots now managed separately in hotspots.js
+ * Tesseract tutorial: the text of every section.
+ * Hotspots are in hotspots.js. The page is run by framework/core/tutorialPage.js,
+ * which reads this as window.TutorialContent. How the file is laid out is in
+ * framework/README.md.
  */
 const TesseractContent = {
   tutorial: {
@@ -71,6 +73,7 @@ const TesseractContent = {
       {
         id: 2,
         title: "The CHOP Network",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -133,6 +136,7 @@ const TesseractContent = {
       {
         id: 3,
         title: "Input Data 1: Mouse UV Control",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -200,6 +204,7 @@ const TesseractContent = {
       {
         id: 4,
         title: "Rangeling CHOPs 1: Mouse Velocity",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -268,6 +273,7 @@ const TesseractContent = {
       {
         id: 5,
         title: "Rangeling CHOPs 2: Centering and Scaling",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -333,6 +339,7 @@ const TesseractContent = {
       {
         id: 6,
         title: "Rangeling CHOPs 3: Angular Velocity",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -387,6 +394,7 @@ const TesseractContent = {
       {
         id: 7,
         title: "Rangeling CHOPs 4: Mouse Wheel",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -420,6 +428,7 @@ const TesseractContent = {
       {
         id: 8,
         title: "Rangeling CHOPs 5: Merging and Null",
+        stage: "data",
         layout: "split",
         content: {
           left: {
@@ -463,7 +472,8 @@ const TesseractContent = {
       {
         id: 9,
         title: "Input Data 2: Saved Data from TSV",
-        layout: "split",
+        stage: "data",
+        layout: "triple",
         content: {
           left: {
             type: "html",
@@ -498,7 +508,7 @@ const TesseractContent = {
               </div>
             `
           },
-          right: {
+          center: {
             type: "html",
             content: `
               <h4>Euler Cycle Solution:</h4>
@@ -559,6 +569,7 @@ const TesseractContent = {
       {
         id: 10,
         title: "Rotation Vertex GLSL",
+        stage: "programming",
         layout: "split",
         content: {
           left: {
@@ -611,6 +622,7 @@ const TesseractContent = {
       {
         id: 11,
         title: "Perspective GLSL",
+        stage: "programming",
         layout: "split",
         content: {
           left: {
@@ -671,6 +683,7 @@ const TesseractContent = {
       {
         id: 12,
         title: "2D Points to 2D Lines",
+        stage: "programming",
         layout: "split",
         content: {
           left: {
@@ -713,6 +726,7 @@ const TesseractContent = {
       {
         id: 13,
         title: "SDF Uneven Capsule",
+        stage: "programming",
         layout: "split",
         content: {
           left: {
@@ -768,6 +782,7 @@ const TesseractContent = {
       {
         id: 14,
         title: "Post Processing",
+        stage: "art",
         layout: "split",
         content: {
           left: {
@@ -818,49 +833,5 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = TesseractContent;
 } else if (typeof window !== 'undefined') {
   window.TesseractContent = TesseractContent;
-}
-
-/**
- * Validate content structure for debugging
- */
-function validateContentStructure() {
-  console.log('🔍 Validating TesseractContent structure...');
-  
-  if (!window.TesseractContent) {
-    console.error('❌ TesseractContent not loaded');
-    return false;
-  }
-  
-  const content = window.TesseractContent;
-  
-  if (!content.tutorial) {
-    console.error('❌ Missing tutorial object');
-    return false;
-  }
-  
-  if (!content.tutorial.sections || !Array.isArray(content.tutorial.sections)) {
-    console.error('❌ Missing or invalid sections array');
-    return false;
-  }
-  
-  const sections = content.tutorial.sections;
-  console.log(`✅ Found ${sections.length} sections`);
-  
-  // Validate each section
-  sections.forEach((section, index) => {
-    if (!section.id || !section.title || !section.layout || !section.content) {
-      console.warn(`⚠️ Section ${index + 1} missing required properties:`, section);
-    } else {
-      console.log(`✅ Section ${section.id}: ${section.title}`);
-    }
-  });
-  
-  console.log('✅ Content structure validation complete');
-  console.log('📍 Using GitHub repository URLs for widgets');
-  return true;
-}
-
-// Make validation function globally available
-if (typeof window !== 'undefined') {
-  window.validateContentStructure = validateContentStructure;
+  window.TutorialContent = TesseractContent;
 }

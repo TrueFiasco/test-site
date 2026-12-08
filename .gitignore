@@ -1,0 +1,8 @@
+# Kept on this computer only: review notes, setup notes, drafts
+_private/
+.claude/
+
+# Draft tutorials, not finished
+tutorials/ascii/
+tutorials/truchet-tiles/
+tutorials/fiascode/

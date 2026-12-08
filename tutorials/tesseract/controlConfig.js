@@ -312,7 +312,6 @@ function registerTesseractParameters(shader) {
     shader.registerParameter(param.id, param.uniformName, param.default);
   });
   
-  console.log('✅ Compatible Tesseract parameters registered');
 }
 
 function applyTesseractDefaults(shader) {
@@ -332,7 +331,6 @@ function applyTesseractDefaults(shader) {
     Object.assign(shader.velocityEnabled, TesseractDefaults.velocityEnabled);
   }
   
-  console.log('✅ Compatible Tesseract defaults applied');
 }
 
 function detectMobileCapabilities() {
@@ -391,7 +389,6 @@ if (typeof window !== 'undefined') {
   window.detectMobileCapabilities = detectMobileCapabilities;
   window.getButtonLayoutForDevice = getButtonLayoutForDevice;
   
-  console.log('✅ Compatible TesseractControlConfig available globally');
 }
 
 /**

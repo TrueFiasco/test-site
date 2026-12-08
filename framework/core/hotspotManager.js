@@ -7,7 +7,7 @@
 class HotspotManager {
   constructor(options = {}) {
     this.options = {
-      basePath: options.basePath || 'tutorials/tesseract/',
+      basePath: options.basePath || '',
       containerSelector: options.containerSelector || '#hotspotContainer',
       dialogSelector: options.dialogSelector || '#multiParameterDialog',
       dialogOffset: options.dialogOffset || { x: 20, y: 20 },
@@ -41,8 +41,6 @@ class HotspotManager {
   async init() {
     if (this.isInitialized) return;
     
-    console.log('🎯 Initializing Single-Dialog HotspotManager...');
-    console.log(`📱 Mobile mode: ${this.isMobile}`);
     
     // Find or create containers
     this.container = document.querySelector(this.options.containerSelector);
@@ -50,23 +48,18 @@ class HotspotManager {
       console.warn('⚠️ Hotspot container not found, creating one...');
       this.container = this.createHotspotContainer();
     } else {
-      console.log('✅ Hotspot container found');
     }
     
     // Create single dialog container
     this.createSingleDialog();
-    console.log('✅ Single dialog created');
     
     // Load hotspot data
     await this.loadHotspotData();
     
     // Setup event listeners
     this.setupEventListeners();
-    console.log('✅ Event listeners setup');
     
     this.isInitialized = true;
-    console.log('✅ Single-Dialog HotspotManager initialized successfully');
-    console.log(`📊 Loaded hotspots for ${this.hotspots.size} sections`);
   }
 
   /**
@@ -74,9 +67,10 @@ class HotspotManager {
    */
   async loadHotspotData() {
     try {
-      // Check if hotspot data is already loaded globally
-      if (window.TesseractHotspots) {
-        this.processHotspotData(window.TesseractHotspots);
+      // Hotspot data handed over by the page, or already loaded globally
+      const provided = this.options.hotspotData || window.TutorialHotspots || window.TesseractHotspots;
+      if (provided) {
+        this.processHotspotData(provided);
         return;
       }
       
@@ -91,8 +85,9 @@ class HotspotManager {
         document.head.appendChild(scriptElement);
         document.head.removeChild(scriptElement);
         
-        if (window.TesseractHotspots) {
-          this.processHotspotData(window.TesseractHotspots);
+        const loaded = window.TutorialHotspots || window.TesseractHotspots;
+        if (loaded) {
+          this.processHotspotData(loaded);
         } else {
           throw new Error('Hotspot data not found after loading script');
         }
@@ -128,23 +123,21 @@ class HotspotManager {
       Object.entries(hotspotData.imageDimensions).forEach(([sectionId, dimensions]) => {
         this.imageDimensions.set(parseInt(sectionId), dimensions);
       });
-      console.log(`📐 Loaded image dimensions for ${this.imageDimensions.size} sections`);
     }
     
-    console.log(`📍 Loaded hotspots for ${this.hotspots.size} sections`);
   }
 
   /**
    * Fallback: Load embedded hotspot data from content.js
    */
   loadEmbeddedHotspotData() {
-    if (window.TesseractContent && window.TesseractContent.tutorial.sections) {
-      window.TesseractContent.tutorial.sections.forEach(section => {
+    const content = this.options.content || window.TutorialContent || window.TesseractContent;
+    if (content && content.tutorial && content.tutorial.sections) {
+      content.tutorial.sections.forEach(section => {
         if (section.hotspots && section.hotspots.length > 0) {
           this.hotspots.set(section.id, section.hotspots);
         }
       });
-      console.log('📍 Using embedded hotspot data from content.js');
     }
   }
 
@@ -259,7 +252,6 @@ class HotspotManager {
       flex-shrink: 0;
     `;
     closeBtn.addEventListener('click', () => {
-      console.log('🎯 Close button clicked');
       this.closeAllParameters();
     });
     closeBtn.addEventListener('mouseenter', () => {
@@ -288,7 +280,6 @@ class HotspotManager {
     this.dialogContainer.appendChild(this.singleDialog);
     document.body.appendChild(this.dialogContainer);
     
-    console.log('✅ Single dialog created and added to DOM');
   }
 
   /**
@@ -307,7 +298,6 @@ class HotspotManager {
   updateHotspots(sectionId) {
     // Close dialog immediately when changing sections
     if (this.currentSection !== sectionId) {
-      console.log(`🎯 Section changing from ${this.currentSection} to ${sectionId} - closing dialog`);
       this.resetDialogToInitialState();
       this.selectedHotspots.clear();
     }
@@ -317,7 +307,6 @@ class HotspotManager {
     
     const sectionHotspots = this.hotspots.get(sectionId);
     if (!sectionHotspots || sectionHotspots.length === 0) {
-      console.log(`ℹ️ No hotspots found for section ${sectionId}`);
       return;
     }
     
@@ -326,18 +315,14 @@ class HotspotManager {
     const isNarrowDesktopView = windowWidth > 768 && windowWidth <= 1024;
     const isWideDesktopView = windowWidth > 1024;
     
-    console.log(`📏 Window width: ${windowWidth}px`);
-    console.log(`📱 Mobile: ${isMobileView}, Narrow: ${isNarrowDesktopView}, Wide: ${isWideDesktopView}`);
     
     if (isMobileView || isNarrowDesktopView) {
       // Mobile OR narrow desktop: Add parameter images to section content
-      console.log(`📋 Adding parameter images to section content`);
       this.addMobileParameterContent(sectionId, sectionHotspots);
       return;
     }
     
     if (isWideDesktopView) {
-      console.log(`🎯 Creating interactive hotspots for section ${sectionId}: ${sectionHotspots.length} hotspots`);
       
       // Wait for image to load before positioning hotspots
       setTimeout(() => {
@@ -345,7 +330,6 @@ class HotspotManager {
           this.createHotspot(hotspotConfig, index);
         });
         
-        console.log(`✅ Created ${this.activeHotspots.size} hotspots`);
       }, 100);
     }
   }
@@ -356,7 +340,6 @@ class HotspotManager {
   isNarrowDesktop() {
     const width = window.innerWidth;
     const isNarrow = width > 768 && width <= 1024;
-    console.log(`📏 isNarrowDesktop check: ${width}px = ${isNarrow}`);
     return isNarrow;
   }
 
@@ -416,17 +399,14 @@ class HotspotManager {
     
     clickArea.appendChild(hotspot);
     
-    console.log(`🎯 Creating hotspot ${config.id} at image-relative position (${position.x}px, ${position.y}px)`);
     
     // Event listeners
     clickArea.addEventListener('click', (e) => {
       e.stopPropagation();
-      console.log(`🎯 Hotspot ${config.id} clicked`);
       this.toggleParameter(config, clickArea, hotspot);
     });
     
     clickArea.addEventListener('mouseenter', () => {
-      console.log(`🎯 Hotspot ${config.id} hover enter`);
       hotspot.style.transform = 'translate(-50%, -50%) scale(1.5)';
       hotspot.style.background = '#ff00ff';
       hotspot.style.boxShadow = '0 0 20px rgba(255, 0, 255, 0.8)';
@@ -434,7 +414,6 @@ class HotspotManager {
     });
     
     clickArea.addEventListener('mouseleave', () => {
-      console.log(`🎯 Hotspot ${config.id} hover leave`);
       if (!this.selectedHotspots.has(config.id)) {
         hotspot.style.transform = 'translate(-50%, -50%) scale(1)';
         hotspot.style.background = '#00ffff';
@@ -451,9 +430,6 @@ class HotspotManager {
     this.container.appendChild(clickArea);
     this.activeHotspots.add(clickArea);
     
-    console.log(`✅ Hotspot ${config.id} created and added to container`);
-    console.log(`📊 Container children count: ${this.container.children.length}`);
-    console.log(`📊 Active hotspots count: ${this.activeHotspots.size}`);
   }
 
   /**
@@ -469,12 +445,10 @@ class HotspotManager {
     if (sectionDimensions) {
       naturalWidth = sectionDimensions.width;
       naturalHeight = sectionDimensions.height;
-      console.log(`📐 Using provided dimensions for section ${this.currentSection}: ${naturalWidth}x${naturalHeight}`);
     } else {
       // Fallback to image natural dimensions
       naturalWidth = imageElement.naturalWidth || 1920;
       naturalHeight = imageElement.naturalHeight || 571;
-      console.log(`📐 Using fallback dimensions: ${naturalWidth}x${naturalHeight}`);
     }
     
     const imageAspectRatio = naturalWidth / naturalHeight;
@@ -506,13 +480,6 @@ class HotspotManager {
     const hotspotX = imageOffsetX + (relativePos.x * imageDisplayWidth);
     const hotspotY = imageOffsetY + (relativePos.y * imageDisplayHeight);
     
-    console.log(`📐 Image positioning:`, {
-      container: { width: containerWidth, height: containerHeight },
-      imageDisplay: { width: imageDisplayWidth, height: imageDisplayHeight },
-      imageOffset: { x: imageOffsetX, y: imageOffsetY },
-      hotspotRelative: relativePos,
-      hotspotAbsolute: { x: hotspotX, y: hotspotY }
-    });
     
     return { x: hotspotX, y: hotspotY };
   }
@@ -549,7 +516,6 @@ class HotspotManager {
    * Toggle parameter in single dialog
    */
   toggleParameter(config, clickArea, visualHotspot) {
-    console.log(`🎯 Toggling parameter ${config.id}`);
     
     if (this.selectedHotspots.has(config.id)) {
       // Remove parameter
@@ -562,7 +528,6 @@ class HotspotManager {
       visualHotspot.style.boxShadow = '0 0 15px rgba(0, 255, 255, 0.7)';
       visualHotspot.style.animation = 'pulse-small 2s infinite';
       
-      console.log(`➖ Removed parameter ${config.id}`);
     } else {
       // Add parameter
       this.selectedHotspots.add(config.id);
@@ -574,7 +539,6 @@ class HotspotManager {
       visualHotspot.style.boxShadow = '0 0 25px rgba(255, 255, 0, 0.8)';
       visualHotspot.style.animation = 'none';
       
-      console.log(`➕ Added parameter ${config.id}`);
     }
     
     this.updateSingleDialog();
@@ -594,12 +558,10 @@ class HotspotManager {
     }
     
     if (this.selectedHotspots.size === 0) {
-      console.log('🎯 No hotspots selected, hiding dialog');
       this.closeAllParameters();
       return;
     }
     
-    console.log(`🎯 Showing dialog with ${this.selectedHotspots.size} parameters`);
     
     // Check if this is a fresh opening (dialog is completely hidden)
     const isDialogHidden = this.singleDialog.style.display === 'none' || 
@@ -607,7 +569,6 @@ class HotspotManager {
                           this.singleDialog.style.opacity === '0';
     
     if (isDialogHidden) {
-      console.log('🎯 Fresh dialog opening - starting clean animation');
       
       // Clear any existing content first
       content.innerHTML = '';
@@ -630,7 +591,6 @@ class HotspotManager {
       Array.from(this.selectedHotspots).forEach((hotspotId, index) => {
         const config = currentSectionHotspots.find(h => h.id === hotspotId);
         if (config) {
-          console.log(`📸 Adding parameter ${hotspotId} to fresh dialog`);
           this.addParameterToDialog(config, content, index);
         }
       });
@@ -650,7 +610,6 @@ class HotspotManager {
       
     } else {
       // Dialog is already open - handle parameter changes normally
-      console.log('🎯 Dialog already open - updating parameters');
       
       // Get current parameters to determine what's new
       const currentParameterIds = Array.from(content.children).map(child => child.dataset.parameterId);
@@ -677,13 +636,11 @@ class HotspotManager {
       selectedParameterIds.forEach((hotspotId, index) => {
         const config = currentSectionHotspots.find(h => h.id === hotspotId);
         if (config && !currentParameterIds.includes(hotspotId)) {
-          console.log(`📸 Adding parameter ${hotspotId} to existing dialog`);
           this.addParameterToDialog(config, content, index);
         }
       });
     }
     
-    console.log(`📊 Dialog updated with ${this.selectedHotspots.size} parameters`);
   }
 
   /**
@@ -729,7 +686,6 @@ class HotspotManager {
       `;
       
       img.onload = () => {
-        console.log(`✅ Parameter image loaded: ${imagePath}`);
         // Trigger slide-down animation after image loads
         setTimeout(() => {
           paramContainer.style.transform = 'translateY(0) scale(1)';
@@ -762,7 +718,6 @@ class HotspotManager {
    * NEW: Ensures dialog starts fresh for each section
    */
   resetDialogToInitialState() {
-    console.log('🎯 Resetting dialog to initial state');
     
     // Clear all content immediately
     const content = document.getElementById('dialogParameterContent');
@@ -792,7 +747,6 @@ class HotspotManager {
    * UPDATED: Uses reset method for clean state
    */
   closeAllParameters() {
-    console.log('🎯 Closing all parameters');
     
     // Clear all selections
     this.selectedHotspots.clear();
@@ -881,7 +835,6 @@ class HotspotManager {
     // Add to end of section
     sectionElement.appendChild(mobileParams);
     
-    console.log(`📱 Added ${hotspots.length} parameter images to mobile section ${sectionId}`);
   }
 
   /**
@@ -889,7 +842,6 @@ class HotspotManager {
    * UPDATED: Always closes dialog when changing sections
    */
   clearHotspots() {
-    console.log('🎯 Clearing hotspots and closing dialog (section change)');
     
     // Clear selections and reset dialog to initial state
     this.selectedHotspots.clear();
@@ -911,7 +863,6 @@ class HotspotManager {
       }
     });
     
-    console.log('🎯 All hotspots cleared and dialog closed due to section change');
   }
 
   /**
@@ -990,7 +941,6 @@ class HotspotManager {
     }
     
     this.isInitialized = false;
-    console.log('🎯 Single-Dialog HotspotManager destroyed');
   }
 
   /**
@@ -1004,9 +954,6 @@ class HotspotManager {
     window.debugHotspots = () => manager.debugDialog();
     window.createTestHotspot = () => manager.createTestHotspot();
     
-    console.log('🛠️ Debug functions available:');
-    console.log('  - debugHotspots() - Shows detailed debug info');
-    console.log('  - createTestHotspot() - Creates a test hotspot for debugging');
     
     return manager;
   }
@@ -1015,37 +962,19 @@ class HotspotManager {
    * Debug dialog visibility
    */
   debugDialog() {
-    console.log('🔍 Dialog Debug Info:');
-    console.log('- Dialog element:', this.singleDialog);
-    console.log('- Dialog display:', this.singleDialog?.style.display);
-    console.log('- Dialog opacity:', this.singleDialog?.style.opacity);
-    console.log('- Dialog z-index:', this.singleDialog?.style.zIndex);
-    console.log('- Selected hotspots:', this.selectedHotspots.size);
-    console.log('- Current section:', this.currentSection);
-    console.log('- Window width:', window.innerWidth);
-    console.log('- Is mobile:', this.isMobile);
-    console.log('- Is narrow desktop:', this.isNarrowDesktop());
     
     // Check if dialog is in DOM
     const dialogInDOM = this.singleDialog ? document.contains(this.singleDialog) : false;
-    console.log('- Dialog in DOM:', dialogInDOM);
     
     // Check computed styles
     if (dialogInDOM && this.singleDialog) {
       const computed = window.getComputedStyle(this.singleDialog);
-      console.log('- Computed display:', computed.display);
-      console.log('- Computed visibility:', computed.visibility);
-      console.log('- Computed z-index:', computed.zIndex);
     }
     
     // Check hotspots
-    console.log('- Active hotspots count:', this.activeHotspots.size);
-    console.log('- Container element:', this.container);
-    console.log('- Container children:', this.container?.children.length);
     
     // Check section hotspots data
     const sectionHotspots = this.hotspots.get(this.currentSection);
-    console.log('- Section hotspot data:', sectionHotspots);
     
     // List all active hotspots
     this.activeHotspots.forEach((hotspot, index) => {
@@ -1062,7 +991,6 @@ class HotspotManager {
    * Force create a test hotspot for debugging
    */
   createTestHotspot() {
-    console.log('🧪 Creating test hotspot for debugging...');
     
     const testConfig = {
       id: 'test-hotspot',
@@ -1075,7 +1003,6 @@ class HotspotManager {
     };
     
     this.createHotspot(testConfig, 999);
-    console.log('✅ Test hotspot created');
   }
 
   // Legacy compatibility methods

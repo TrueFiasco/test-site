@@ -3,8 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TRUE FIASCO</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <title>TRUE FIASCO | TouchDesigner installations, consulting and teaching</title>
+    <meta name="description" content="TRUE FIASCO builds interactive installations and live visuals in TouchDesigner, consults on TouchDesigner projects and teaches it. Work, services and prices.">
+    <meta property="og:title" content="TRUE FIASCO">
+    <meta property="og:description" content="Interactive installations, TouchDesigner consulting and teaching. Work, services and prices.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://truefiasco.org/">
+    <meta property="og:image" content="https://truefiasco.org/work/shambala-2024/media/still-2.jpg">
     <style>
         @font-face {
             font-family: 'Spy Agency';
@@ -113,14 +118,31 @@
             box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
         }
 
+        /* ONE SURFACE behind everything below the hero.
+           The sections used to carry a dark, blurred box each, at two widths,
+           so they read as stacked blocks and the blur broke where they met.
+           Now there is a single full-width layer that fades in from the hero. */
+        .surface {
+            position: relative;
+            z-index: 10;
+            padding-top: 10rem;
+            background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0, rgba(10, 10, 10, 0.86) 10rem);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10rem);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 10rem);
+        }
+
         .section {
-            padding: 5rem 2rem;
+            padding: 4.5rem 2rem;
             max-width: 1200px;
             margin: 0 auto;
             position: relative;
-            z-index: 10;
-            background: rgba(10, 10, 10, 0.85);
-            backdrop-filter: blur(10px);
+        }
+
+        .section,
+        .about-services-section {
+            scroll-margin-top: 4rem;
         }
 
         .section h2 {
@@ -134,13 +156,10 @@
 
         /* ABOUT & SERVICES SECTION */
         .about-services-section {
-            padding: 5rem 2rem 3rem 2rem;
+            padding: 0 2rem 3rem 2rem;
             max-width: 900px;
             margin: 0 auto;
             position: relative;
-            z-index: 10;
-            background: rgba(10, 10, 10, 0.85);
-            backdrop-filter: blur(10px);
         }
 
         .about-services-section h2 {
@@ -153,10 +172,20 @@
         }
 
         .about-services-section p {
-            font-size: 1.15rem;
-            line-height: 1.8;
-            margin-bottom: 1.5rem;
-            opacity: 0.95;
+            font-size: 1.2rem;
+            line-height: 1.9;
+            margin: 0 auto 1.5rem auto;
+            max-width: 44rem;
+        }
+
+        /* READING TEXT. Orbitron is a display face. In sentences it needs the
+           medium weight, open tracking and a short line to stay readable. */
+        p,
+        li,
+        figcaption {
+            font-weight: 500;
+            letter-spacing: 0.025em;
+            word-spacing: 0.08em;
         }
 
         .about-services-section strong {
@@ -503,12 +532,288 @@
             pointer-events: all;
         }
 
+        /* HERO BUTTONS - visible, over the shader */
+        .hero-actions {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 12vh;
+            z-index: 10;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            padding: 0 1.5rem;
+        }
+
+        .hero-actions .cta-button {
+            padding: 1rem 2.25rem;
+            font-size: 1.15rem;
+            background: rgba(0, 0, 0, 0.45);
+        }
+
+        .hero-actions .cta-button.primary {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-color: transparent;
+        }
+
+        .about-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.75rem;
+        }
+
+        .about-links a {
+            color: #4ecdc4;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(78, 205, 196, 0.4);
+            font-size: 1.05rem;
+        }
+
+        .about-links a:hover {
+            border-bottom-color: #4ecdc4;
+        }
+
+        /* WORK AND SERVICES SECTIONS - same cards as the tutorials */
+        .section-intro {
+            text-align: center;
+            font-size: 1.15rem;
+            line-height: 1.8;
+            max-width: 44rem;
+            margin: -1.5rem auto 2.5rem auto;
+            opacity: 0.95;
+        }
+
+        .section-intro a {
+            color: #4ecdc4;
+        }
+
+        .cards-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+        }
+
+        a.tutorial-card {
+            display: flex;
+            flex-direction: column;
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        .tutorial-card .card-thumb {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1.25rem;
+            background: #111;
+            display: block;
+        }
+
+        .tutorial-card .card-meta {
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            margin-bottom: 0.6rem;
+        }
+
+        .tutorial-card p {
+            font-size: 1.02rem;
+            line-height: 1.8;
+        }
+
+        .tutorial-card .card-price {
+            margin-top: 1rem;
+            color: #ff6b6b;
+            font-weight: 500;
+        }
+
+        .tutorial-card .card-more {
+            margin-top: auto;
+            padding-top: 1rem;
+            color: #4ecdc4;
+        }
+
+        .section-more {
+            text-align: center;
+        }
+
+        .section-more .cta-button {
+            padding: 1rem 2.25rem;
+            font-size: 1.1rem;
+        }
+
+        /* SHOWREEL */
+        .showreel {
+            margin: 0 auto 3rem auto;
+            max-width: 1000px;
+        }
+
+        .reel-frame {
+            position: relative;
+        }
+
+        .reel-sound {
+            position: absolute;
+            right: 1rem;
+            bottom: 1rem;
+            padding: 0.7rem 1.3rem;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: #fff;
+            background: rgba(10, 10, 10, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 40px;
+            cursor: pointer;
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .reel-sound:hover,
+        .reel-sound:focus-visible {
+            background: rgba(78, 205, 196, 0.25);
+            border-color: #4ecdc4;
+        }
+
+        .reel-sound[aria-pressed="true"] {
+            border-color: #4ecdc4;
+            color: #4ecdc4;
+            /* the player's own controls sit along the bottom once sound is on */
+            bottom: auto;
+            top: 1rem;
+        }
+
+        .showreel video {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: #000;
+            display: block;
+        }
+
+        .showreel figcaption {
+            margin-top: 0.9rem;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            opacity: 0.9;
+            text-align: center;
+        }
+
+        .showreel figcaption a {
+            color: #4ecdc4;
+        }
+
+        /* Review markers: every [Jake: ...] is a decision or missing fact.
+           None should be left when this goes live. */
+        mark.jake {
+            background: rgba(255, 107, 107, 0.16);
+            color: #ffd9d9;
+            -webkit-text-fill-color: #ffd9d9;
+            border: 1px dashed #ff6b6b;
+            border-radius: 6px;
+            padding: 0.05rem 0.4rem;
+            font-size: 0.92em;
+            font-weight: 400;
+        }
+
+        .site-footer {
+            position: relative;
+            max-width: 1200px;
+            margin: 2rem auto 0 auto;
+            padding: 2rem 2rem 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem 1.75rem;
+            align-items: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.72);
+        }
+
+        .site-footer a {
+            color: rgba(255, 255, 255, 0.72);
+            text-decoration: none;
+        }
+
+        .site-footer a:hover {
+            color: #4ecdc4;
+        }
+
+        .site-footer .spacer {
+            flex: 1;
+        }
+
         @media (max-width: 768px) {
             .floating-nav {
                 top: auto;
-                bottom: 2rem;
-                right: 50%;
-                transform: translateX(50%);
+                bottom: 1rem;
+                left: 0.75rem;
+                right: 0.75rem;
+                justify-content: center;
+                gap: 0.4rem;
+            }
+
+            .nav-btn {
+                padding: 0.6rem 0.75rem;
+                font-size: 0.74rem;
+                white-space: nowrap;
+                background: rgba(0, 0, 0, 0.7);
+            }
+
+            .nav-btn.nav-optional {
+                display: none;
+            }
+
+            .hero-actions {
+                bottom: 6.5rem;
+            }
+
+            .hero-actions .cta-button {
+                padding: 0.9rem 1.5rem;
+                font-size: 1rem;
+            }
+
+            .section {
+                padding: 3.5rem 1.25rem;
+            }
+
+            .section h2,
+            .about-services-section h2 {
+                font-size: 2.2rem;
+                margin-bottom: 2rem;
+            }
+
+            .section-intro {
+                font-size: 1rem;
+                margin-top: -0.75rem;
+            }
+
+            .tutorial-card {
+                padding: 1.5rem;
+            }
+
+            .contact-section {
+                padding: 1.75rem 1.25rem;
+            }
+
+            .site-footer {
+                padding: 1.5rem 1.25rem 6rem 1.25rem;
+            }
+
+            .site-footer .spacer {
+                display: none;
             }
 
             .tutorials-grid {
@@ -521,7 +826,25 @@
             }
 
             .about-services-section {
-                padding: 3rem 1.5rem 2rem 1.5rem;
+                padding: 0 1.5rem 2rem 1.5rem;
+            }
+
+            .surface {
+                padding-top: 7rem;
+                background: linear-gradient(to bottom, rgba(10, 10, 10, 0) 0, rgba(10, 10, 10, 0.86) 7rem);
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7rem);
+                mask-image: linear-gradient(to bottom, transparent 0, #000 7rem);
+            }
+
+            .reel-sound {
+                right: 0.6rem;
+                bottom: 0.6rem;
+                padding: 0.55rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .reel-sound[aria-pressed="true"] {
+                top: 0.6rem;
             }
 
             .about-services-section p {
@@ -532,7 +855,7 @@
 </head>
 <body>
     <!-- Settings Toggle -->
-    <div class="settings-toggle" id="settings-toggle">
+    <div class="settings-toggle" id="settings-toggle" role="button" tabindex="0" aria-label="Visual settings">
         <svg viewBox="0 0 24 24">
             <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11.03L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11.03C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
         </svg>
@@ -544,60 +867,154 @@
     </div>
 
     <!-- Floating Navigation -->
-    <nav class="floating-nav">
-        <a href="#about" class="nav-btn">About</a>
+    <nav class="floating-nav" aria-label="Main">
+        <a href="./work/" class="nav-btn">Work</a>
+        <a href="./services/" class="nav-btn">Services</a>
         <a href="#tutorials" class="nav-btn">Tutorials</a>
+        <a href="#about" class="nav-btn nav-optional">About</a>
         <a href="#contact" class="nav-btn">Contact</a>
     </nav>
 
     <!-- Hypercube Canvas -->
-    <canvas id="hypercube-canvas"></canvas>
+    <canvas id="hypercube-canvas" aria-hidden="true"></canvas>
 
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-content">
             <h1 class="hero-title">TRUE FIASCO</h1>
             <p class="hero-subtitle">taking events to the next dimension</p>
-            <a href="#about" class="cta-button">Start Learning</a>
+        </div>
+        <!-- The title above is drawn by the shader; these buttons are real. -->
+        <div class="hero-actions">
+            <a href="./work/" class="cta-button primary">See the work</a>
+            <a href="./services/" class="cta-button">Services and prices</a>
         </div>
     </section>
+
+    <!-- Everything below the hero sits on one surface -->
+    <main class="surface">
 
     <!-- About & Services Section -->
     <section id="about" class="about-services-section">
         <h2>About</h2>
         <p>
-            I've spent <strong>two decades in creative coding</strong> and <strong>8+ years mastering TouchDesigner</strong>, bringing interactive installations to life at major festivals like Shambala and Boom Town, with residencies at clubs like KOKO Camden. From minimal glitch aesthetics to full-scale immersive experiences, I create <strong>playful, highly responsive installations</strong> that feel intuitive and alive.
+            I build <strong>interactive installations</strong> and live visuals in <strong>TouchDesigner</strong>. I have used it <strong>since 2016</strong> and worked in it <strong>professionally since 2021</strong>, after starting out in generative art in 2004. The work has been to festivals like Shambala and Balter, and to clubs like KOKO Camden.
         </p>
         <p>
-            Whether you need <strong>expert consultation</strong> on your interactive project, want to <strong>learn TouchDesigner</strong> from someone who's done it all (first lesson free!), or need <strong>full project creation</strong> for an installation—I've got you covered. TouchDesigner is the best tool for real-time interactive visuals, and if you're using it, you're probably working on something pretty cool. Let's make it happen.
+            There are three ways to work with me. I <strong>build</strong> installations, from a festival wall to a floor for a visitor attraction. I <strong>consult</strong> on other people's TouchDesigner projects, for a fixed quote. And I <strong>teach</strong>: one to one, in groups and at universities. If you're using TouchDesigner, you're probably working on something pretty cool. Tell me about it.
         </p>
 
         <!-- Book Button - Centered, No Banner -->
         <div class="book-cta-container">
-            <a href="./booking/" class="book-button">BOOK</a>
-            <p class="book-tagline">First lesson FREE • Discovery calls available</p>
+            <a href="./booking/" class="book-button">BOOK A CALL</a>
+            <p class="book-tagline">Free discovery call for projects and lessons • Lessons £75, paid before the lesson</p>
+            <div class="about-links">
+                <a href="./work/">See the work</a>
+                <a href="./services/">Services and prices</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="section">
+        <h2>Work</h2>
+
+        <!-- SHOWREEL. It plays silent while it is on screen; "Sound on" restarts
+             it from the top with the music. Phones get the smaller file. To
+             replace it, overwrite the two MP4s and the poster in work/media/ and
+             raise the ?v= number so browsers fetch the new files. -->
+        <figure class="showreel" id="showreel">
+            <div class="reel-frame">
+                <video muted loop playsinline preload="none" data-autoplay data-reel poster="./work/media/showreel-poster.jpg?v=2" width="1280" height="720" aria-label="Showreel, 90 seconds: interactive installations, projection mapping and live visuals at galleries, festivals and clubs">
+                    <source src="./work/media/showreel-small.mp4?v=2" type="video/mp4" media="(max-width: 768px)">
+                    <source src="./work/media/showreel.mp4?v=2" type="video/mp4">
+                </video>
+                <button type="button" class="reel-sound" aria-pressed="false">Sound on</button>
+            </div>
+            <figcaption>
+                Showreel, 90 seconds. It plays without sound until you turn it on.
+            </figcaption>
+        </figure>
+
+        <div class="cards-3">
+            <a class="tutorial-card" href="./work/shambala-2024/">
+                <img class="card-thumb" src="./work/shambala-2024/media/still-2.jpg" alt="A figure with arms out, in silhouette against a projected wall of tiling at night" width="1600" height="900" loading="lazy">
+                <p class="card-meta">Shambala Festival · August 2024</p>
+                <h3>Truchet Tiles</h3>
+                <p>An interactive projection wall. Your outline shows up in the pattern. It ran five nights with no engineer on site.</p>
+                <span class="card-more">Read more →</span>
+            </a>
+
+            <a class="tutorial-card" href="./work/fiascode/">
+                <img class="card-thumb" src="./work/fiascode/media/still-1.jpg" alt="A festival-goer with hands on a striped podium, looking up at a projected spiral" width="1600" height="900" loading="lazy">
+                <p class="card-meta">Balter Festival · May 2025 · Halloween 2025</p>
+                <h3>Fiascode</h3>
+                <p>A podium that hands the visuals to whoever walks up. Joysticks, buttons and the music drive them. It is for hire.</p>
+                <span class="card-more">Read more →</span>
+            </a>
+
+            <a class="tutorial-card" href="./work/vjing/">
+                <img class="card-thumb" src="./work/vjing/media/shambala-2022-1.jpg" alt="Angular panels behind a DJ booth showing a white maze pattern, with a blue laser overhead" width="1600" height="900" loading="lazy">
+                <p class="card-meta">Clubs and festival stages · 2021 to 2025</p>
+                <h3>VJing</h3>
+                <p>Live visuals at KOKO Camden, Balter and Shambala. Next: bespoke visuals built for a tour.</p>
+                <span class="card-more">Read more →</span>
+            </a>
+        </div>
+
+        <p class="section-more"><a href="./work/" class="cta-button">All work</a></p>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="section">
+        <h2>Services</h2>
+        <p class="section-intro">Three things, all in TouchDesigner. Each page says what it costs, or how I quote it.</p>
+
+        <div class="cards-3">
+            <a class="tutorial-card" href="./services/interactive/">
+                <h3>Interactive installations and development</h3>
+                <p>Floors, walls and rooms that respond to the people in them. Designed, built and installed.</p>
+                <p class="card-price">Fixed quotes, from £400 a day</p>
+                <span class="card-more">How it works →</span>
+            </a>
+
+            <a class="tutorial-card" href="./services/consulting/">
+                <h3>Consulting</h3>
+                <p>A second pair of eyes on your TouchDesigner project: reviews, repairs, performance, sensors and shaders.</p>
+                <p class="card-price">Fixed quotes, from £400 a day</p>
+                <span class="card-more">What I take on →</span>
+            </a>
+
+            <a class="tutorial-card" href="./services/teaching/">
+                <h3>Teaching</h3>
+                <p>One-to-one lessons, a beginner group course, and visiting-tutor blocks for universities.</p>
+                <p class="card-price">£75 a lesson · £375 for six</p>
+                <span class="card-more">Lessons and courses →</span>
+            </a>
         </div>
     </section>
 
     <!-- Tutorials Section -->
     <section id="tutorials" class="section">
-        <h2>Featured Tutorials</h2>
+        <h2>Tutorials</h2>
         <div class="tutorials-grid">
             <div class="tutorial-card">
                 <h3>Tesseract in TouchDesigner Tutorial, using GLSL</h3>
-                <div class="hypercube-preview" onclick="openTesseractTutorial()" style="cursor: pointer; height: 200px; background-image: url('./tutorials/tesseract/assets/tutorial_thumbnail.png'); background-size: cover; background-position: center; border-radius: 10px; margin: 1rem 0; position: relative; overflow: hidden;">
+                <a class="hypercube-preview" href="./tutorials/tesseract/" onclick="openTesseractTutorial(); return false;" style="display: block; text-decoration: none; cursor: pointer; height: 200px; background-image: url('./tutorials/tesseract/assets/tutorial_thumbnail.png'); background-size: cover; background-position: center; border-radius: 10px; margin: 1rem 0; position: relative; overflow: hidden;">
                     <div style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.8)); padding: 1rem; text-align: center; color: #00ffff;">
                         <p style="font-size: 1.2rem; margin-bottom: 0.5rem;">Interactive 4D Hypercube</p>
                         <p style="opacity: 0.7; font-size: 0.9rem;">Click to start tutorial</p>
                     </div>
-                </div>
-                <p>Deep dive into 4D geometry and visualization techniques. Learn GLSL shaders, 4D rotation matrices, and interactive parameter control in TouchDesigner.</p>
+                </a>
+                <p>A four-dimensional cube in TouchDesigner, in 14 sections: the data that drives it, the GLSL that rotates and projects it, and the look. The networks, parameters and shader code are on the page. It is not for absolute beginners: it is for people already familiar with the TouchDesigner interface. Allow about an hour.</p>
             </div>
 
             <div class="tutorial-card">
                 <h3>ASCII Art in TouchDesigner</h3>
                 <div class="video-container">
                     <iframe src="https://www.youtube.com/embed/nu7sDfkBdVg?si=exStp1okvOVu3u88&autoplay=1&loop=1&playlist=nu7sDfkBdVg&mute=1" 
+                            title="ASCII Art in TouchDesigner (video)"
+                            loading="lazy"
                             frameborder="0" 
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
                             allowfullscreen>
@@ -610,17 +1027,18 @@
 
     <!-- Contact Section -->
     <section id="contact" class="section">
-        <h2>Get In Touch</h2>
+        <h2>Get in touch</h2>
+        <p class="section-intro">For a project, say what it is, where it goes and the date it has to work by. For a festival or an event, add the site and the hours it runs. A message is fine for a first question. A <a href="./booking/">call</a> is better once there is a brief. I reply within the day.</p>
         <div class="contact-section">
             <form class="contact-form" action="https://formspree.io/f/xdkzgqww" method="POST">
                 <div class="form-group">
                     <label for="name">Name</label>
-                    <input type="text" id="name" name="name" placeholder="Your name" required>
+                    <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
                 </div>
                 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="your.email@example.com" required>
+                    <input type="email" id="email" name="email" placeholder="your.email@example.com" autocomplete="email" required>
                 </div>
                 
                 <div class="form-group">
@@ -633,15 +1051,30 @@
                     <textarea id="message" name="message" rows="5" placeholder="Tell me about your project or question..." required></textarea>
                 </div>
                 
-                <button type="submit" class="submit-btn">Send Message</button>
+                <button type="submit" class="submit-btn">Send message</button>
             </form>
         </div>
     </section>
 
+    <footer class="site-footer">
+        <span>TRUE FIASCO</span>
+        <a href="./work/">Work</a>
+        <a href="./services/">Services</a>
+        <a href="#tutorials">Tutorials</a>
+        <a href="./booking/">Book</a>
+        <a href="#contact">Contact</a>
+        <span class="spacer"></span>
+        <a href="https://www.instagram.com/true_fiasco/" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/in/true-fiasco-42b9a343b/" rel="noopener">LinkedIn</a>
+    </footer>
+
+    </main>
+
     <!-- Tutorial transition overlay -->
     <div class="tutorial-transition" id="tutorialTransition"></div>
 
-    <!-- Framework Scripts -->
+    <!-- Framework Scripts. three.js loads here, not in the head, so the page paints first. -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="framework/core/genericShader.js"></script>
     <script src="framework/core/controlPanelRenderer.js"></script>
     <script src="shared/components/mobileMotionControl.js"></script>
@@ -674,19 +1107,6 @@
             }, 250);
         }
 
-        function openAsciiTutorial() {
-            if (tutorialTransitioning) return;
-            
-            tutorialTransitioning = true;
-            
-            const transition = document.getElementById('tutorialTransition');
-            transition.classList.add('active');
-            
-            setTimeout(() => {
-                window.location.href = 'https://truefiasco.org/ascii-tutorial.html';
-            }, 250);
-        }
-
         function onStartLearningClick() {
             const target = document.querySelector('#about');
             if (target) {
@@ -700,8 +1120,6 @@
         // Framework initialization
         async function init() {
             try {
-                console.log('🚀 Initializing TRUE FIASCO homepage with framework...');
-                
                 // Initialize enhanced homepage Tesseract shader
                 tesseractShader = new HomepageTesseractShader('hypercube-canvas', {
                     title: 'TRUE FIASCO',
@@ -713,7 +1131,6 @@
                 });
                 
                 await tesseractShader.init();
-                console.log('✅ Homepage TesseractShader initialized');
                 
                 // Initialize framework control panel
                 controlPanelRenderer = new ControlPanelRenderer(
@@ -726,17 +1143,13 @@
                 );
                 
                 controlPanelRenderer.renderWithSettingsButton();
-                console.log('✅ Framework control panel initialized');
                 
                 // Initialize mobile motion control
                 if (isMobile) {
                     mobileMotionControl = new MobileMotionControl(tesseractShader);
                     window.mobileMotionControl = mobileMotionControl;
-                    console.log('✅ Mobile motion control initialized');
                 }
-                
-                console.log('🎉 TRUE FIASCO homepage complete!');
-                
+
             } catch (error) {
                 console.error('❌ Failed to initialize homepage framework:', error);
                 createFallbackExperience(error);
@@ -744,8 +1157,6 @@
         }
 
         function createFallbackExperience(error) {
-            console.warn('⚠️ Using fallback experience due to framework error');
-            
             const heroSection = document.querySelector('.hero-section');
             if (heroSection) {
                 heroSection.innerHTML += `
@@ -783,13 +1194,76 @@
             });
         });
 
-        // Form handling
-        const form = document.querySelector('.contact-form');
-        if (form) {
-            form.addEventListener('submit', function(e) {
-                console.log('Form submitted');
+        // Loops marked data-autoplay load and play only while on screen
+        (function () {
+            const loops = document.querySelectorAll('video[data-autoplay]');
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            loops.forEach(video => {
+                video.muted = true;
+                if (reduceMotion || !('IntersectionObserver' in window)) {
+                    video.controls = true;
+                    video.dataset.keepControls = '1';
+                    return;
+                }
+                new IntersectionObserver(entries => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const attempt = video.play();
+                            if (attempt && attempt.catch) {
+                                attempt.catch(() => { video.controls = true; video.dataset.keepControls = '1'; });
+                            }
+                        } else {
+                            video.pause();
+                        }
+                    });
+                }, { threshold: 0.25 }).observe(video);
             });
-        }
+        })();
+
+        // The settings cog is a div; let the keyboard press it too.
+        // Listened for on the document because the control panel code
+        // swaps the cog for a copy of itself when it starts up.
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            const cog = event.target.closest ? event.target.closest('#settings-toggle') : null;
+            if (!cog) return;
+            event.preventDefault();
+            cog.click();
+        });
+
+        // Showreel sound. The reel autoplays muted; this restarts it with the music.
+        (function () {
+            const video = document.querySelector('video[data-reel]');
+            const button = document.querySelector('.reel-sound');
+            if (!video || !button) return;
+            function show() {
+                const on = !video.muted && video.volume > 0;
+                button.setAttribute('aria-pressed', on ? 'true' : 'false');
+                button.textContent = on ? 'Sound off' : 'Sound on';
+                video.controls = on || video.dataset.keepControls === '1';
+            }
+            button.addEventListener('click', () => {
+                if (video.muted) {
+                    video.muted = false;
+                    video.currentTime = 0;
+                    const attempt = video.play();
+                    if (attempt && attempt.catch) attempt.catch(() => {});
+                } else {
+                    video.muted = true;
+                }
+                show();
+            });
+            video.addEventListener('volumechange', show);
+        })();
+
+        // Links from the service pages can carry a subject: /?subject=University+block#contact
+        (function () {
+            const wanted = new URLSearchParams(window.location.search).get('subject');
+            const field = document.getElementById('subject');
+            if (wanted && field) {
+                field.value = wanted.slice(0, 120);
+            }
+        })();
 
         // Cleanup on page unload
         window.addEventListener('beforeunload', () => {

@@ -169,7 +169,6 @@ if (typeof window !== 'undefined') {
   window.HomepageActionMap = HomepageActionMap;
   window.HomepageDefaults = HomepageDefaults;
   
-  console.log('✅ Homepage control configuration loaded');
 }
 
 /**
@@ -191,7 +190,6 @@ function registerHomepageParameters(shader) {
     shader.registerParameter(param.id, param.uniformName, param.default);
   });
   
-  console.log('✅ Homepage parameters registered');
 }
 
 function applyHomepageDefaults(shader) {
@@ -213,7 +211,6 @@ function applyHomepageDefaults(shader) {
     Object.assign(shader.velocityEnabled, HomepageDefaults.velocityEnabled);
   }
   
-  console.log('✅ Homepage defaults applied');
 }
 
 // Make helper functions available globally

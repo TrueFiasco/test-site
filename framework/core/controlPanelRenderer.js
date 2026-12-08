@@ -23,7 +23,6 @@ class ControlPanelRenderer {
     this.parameterTargets = {};
     this.smoothingActive = false;
     
-    console.log('🎨 ControlPanelRenderer V2 - FIXED flickering and backdrop issues');
   }
 
   // ==========================================
@@ -36,7 +35,6 @@ class ControlPanelRenderer {
   renderWithSettingsButton() {
     this.render();
     this.setupSettingsButtonManagement();
-    console.log('✅ Control panel V2 rendered - no flickering, proper mobile/desktop behavior');
   }
 
   /**
@@ -51,7 +49,6 @@ class ControlPanelRenderer {
 
     container.innerHTML = this.generateHTML();
     this.bindEvents();
-    console.log('✅ Control panel content rendered and bound');
   }
 
   // ==========================================
@@ -88,7 +85,6 @@ class ControlPanelRenderer {
       this.clickCooldown = true;
       setTimeout(() => { this.clickCooldown = false; }, 200);
       
-      console.log('⚙️ Settings clicked, panel open:', this.panelOpen);
       
       if (this.panelOpen) {
         this.closePanel();
@@ -104,7 +100,6 @@ class ControlPanelRenderer {
       }
     });
     
-    console.log('🎛️ FIXED settings button management - no flickering');
   }
 
   /**
@@ -127,14 +122,12 @@ class ControlPanelRenderer {
       this.settingsButton.style.height = '56px';
     }
     
-    console.log(`🔧 Forced positioning: ${this.device.isMobile ? 'mobile' : 'desktop'} top-left`);
   }
 
   /**
    * FIXED: Open panel with proper desktop/mobile behavior
    */
   openPanel() {
-    console.log('✅ Opening panel V2');
     
     // Show panel
     this.controlsPanel.style.display = 'block';
@@ -168,14 +161,12 @@ class ControlPanelRenderer {
     // FIXED: Minimal event protection - only prevent bubbling to document
     this.setupMinimalEventProtection();
     
-    console.log('✅ Panel opened - backdrop only on mobile');
   }
 
   /**
    * FIXED: Close panel cleanly
    */
   closePanel() {
-    console.log('✅ Closing panel V2');
     
     this.controlsPanel.style.display = 'none';
     this.controlsPanel.style.opacity = '0';
@@ -186,7 +177,6 @@ class ControlPanelRenderer {
     this.removeBackdrop();
     this.forceCorrectPositioning();
     
-    console.log('✅ Panel closed cleanly');
   }
 
   /**
@@ -200,7 +190,6 @@ class ControlPanelRenderer {
       // Don't stop immediate propagation - allow normal interactions
     });
     
-    console.log('🛡️ Minimal event protection setup - allows normal interactions');
   }
 
   /**
@@ -230,7 +219,6 @@ class ControlPanelRenderer {
     document.body.appendChild(this.backdrop);
     this.forceCorrectPositioning();
     
-    console.log('📱 Mobile backdrop - visual only, no click detection');
   }
         
   removeBackdrop() {
@@ -498,7 +486,6 @@ class ControlPanelRenderer {
     this.bindMotionEvents();
     this.bindButtonEvents();
     
-    console.log('🔗 All events bound with mobile/desktop fixes');
   }
 
   /**
@@ -516,11 +503,9 @@ class ControlPanelRenderer {
         input.addEventListener('input', (e) => {
           e.stopPropagation(); // Prevent closing panel
           const value = parseFloat(e.target.value);
-          console.log(`🎛️ Parameter ${paramId} changed to ${value}`);
           
           const success = this.shader.setParameter(paramId, value);
           if (success) {
-            console.log(`✅ Parameter update successful for ${paramId}`);
           } else {
             this.smoothParameterChange(paramId, value);
           }
@@ -547,7 +532,6 @@ class ControlPanelRenderer {
       } else if (input.tagName === 'SELECT') {
         input.addEventListener('change', (e) => {
           e.stopPropagation();
-          console.log(`🎛️ Select parameter ${paramId} changed to ${e.target.value}`);
           this.shader.setParameter(paramId, e.target.value);
         });
         
@@ -559,7 +543,6 @@ class ControlPanelRenderer {
           const currentValue = e.target.dataset.value === 'true';
           const newValue = !currentValue;
           
-          console.log(`🎛️ Boolean parameter ${paramId} toggled to ${newValue}`);
           
           e.target.dataset.value = newValue;
           e.target.textContent = newValue ? 'ON' : 'OFF';
@@ -569,7 +552,6 @@ class ControlPanelRenderer {
       }
     });
     
-    console.log('🔗 Parameter events bound with mobile touch support');
   }
 
   bindFilterEvents() {
@@ -578,7 +560,6 @@ class ControlPanelRenderer {
       filterControl.addEventListener('input', (e) => {
         e.stopPropagation();
         this.filterStrength = parseFloat(e.target.value);
-        console.log('🎛️ Filter strength:', this.filterStrength);
       });
     }
   }
@@ -604,11 +585,9 @@ class ControlPanelRenderer {
     } else if (isActive) {
       this.shader.disableMotionControl();
       this.updateMotionControlButton(button);
-      console.log('📱 Motion control disabled via control panel');
     } else {
       this.shader.enableMotionControl();
       this.updateMotionControlButton(button);
-      console.log('📱 Motion control enabled via control panel');
     }
   }
 
@@ -621,9 +600,7 @@ class ControlPanelRenderer {
           
           if (granted) {
             this.shader.enableMotionControl();
-            console.log('📱 Motion permission granted');
           } else {
-            console.log('📱 Motion permission denied');
           }
           
           this.updateMotionControlButton(button);
@@ -637,7 +614,6 @@ class ControlPanelRenderer {
       GenericShader.setMotionConsent(true);
       this.shader.enableMotionControl();
       this.updateMotionControlButton(button);
-      console.log('📱 Motion permission auto-granted');
     }
   }
 
@@ -685,7 +661,6 @@ class ControlPanelRenderer {
   // ==========================================
 
   handleButtonAction(action, button) {
-    console.log(`🎛️ FIXED Button action: ${action}`);
     
     const actionMap = window.TesseractActionMap || {};
     
@@ -709,7 +684,6 @@ class ControlPanelRenderer {
       case 'toggleVelocity_rw':
         if (typeof this.shader.toggleVelocity === 'function') {
           const axis = actionMap[action];
-          console.log(`🎛️ FIXED: Toggling velocity for axis: ${axis}`);
           
           if (axis) {
             const enabled = this.shader.toggleVelocity(axis);
@@ -726,7 +700,6 @@ class ControlPanelRenderer {
               button.style.borderColor = 'rgba(255, 100, 100, 0.5)';
             }
             
-            console.log(`✅ FIXED: ${axis.toUpperCase()} velocity ${enabled ? 'enabled' : 'disabled'}`);
           }
         }
         break;
@@ -781,7 +754,6 @@ class ControlPanelRenderer {
     }
     
     if (actionType) {
-      console.log(`🎛️ ${actionType} is now: ${enabled ? 'enabled' : 'disabled'}`);
     }
   }
 
@@ -886,7 +858,6 @@ class ControlPanelRenderer {
     this.settingsButton = null;
     this.controlsPanel = null;
     
-    console.log('🧹 ControlPanelRenderer V2 destroyed');
   }
 }
 
