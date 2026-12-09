@@ -208,7 +208,7 @@ const TesseractHotspots = {
       hotspots: [
         {
           id: "vert_perspective",
-          position: { x: 0.50, y: 0.40 },
+          position: { x: 0.31, y: 0.58 },
           content: {
             type: "image",
             source: "assets/parameters/vert_perspective.png",
@@ -226,7 +226,7 @@ const TesseractHotspots = {
       hotspots: [
         {
           id: "transform1",
-          position: { x: 0.35, y: 0.45 },
+          position: { x: 0.47, y: 0.47 },
           content: {
             type: "image",
             source: "assets/parameters/transform1.png",
@@ -236,7 +236,7 @@ const TesseractHotspots = {
         },
         {
           id: "reorder1",
-          position: { x: 0.65, y: 0.45 },
+          position: { x: 0.65, y: 0.57 },
           content: {
             type: "image",
             source: "assets/parameters/reorder1.png",
