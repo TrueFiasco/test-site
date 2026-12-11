@@ -1765,3 +1765,23 @@ body.show-subheadings .tutorial-section h4 {
   color: var(--text-secondary);
   font-size: 0.9rem;
 }
+
+/* === THE OPENING SCREEN DOES NOT SCROLL ===
+   It is exactly one screen tall, so there is nothing to scroll to. 100dvh is
+   the part of a phone screen you can see, without the address bar. Very short
+   screens (a phone on its side) keep scrolling so the button stays reachable. */
+@media (min-height: 480px) {
+  html.on-hero,
+  html.on-hero body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  html.on-hero .tutorial-hero,
+  html.on-hero .hero-section {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+}

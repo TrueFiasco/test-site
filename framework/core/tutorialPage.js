@@ -267,6 +267,7 @@ class TutorialPage {
   async initHero() {
     const hero = document.getElementById('heroSection');
     const shaderConfig = this.config.shader;
+    if (!this.open) document.documentElement.classList.add('on-hero');
 
     if (shaderConfig && typeof shaderConfig.create === 'function') {
       this.shader = shaderConfig.create({
@@ -296,6 +297,16 @@ class TutorialPage {
         if (lastPointer === 'touch' || lastPointer === 'pen') return;
         this.openTutorial();
       });
+    }
+
+    // A finger dragged on the opening screen must not scroll or bounce the
+    // page. Sliders and settings panels keep their own touch.
+    if (hero) {
+      hero.addEventListener('touchmove', event => {
+        if (!window.matchMedia('(min-height: 480px)').matches) return;
+        if (event.target.closest('input, select, textarea, .ascii-settings, .truchet-settings, .controls-panel')) return;
+        if (event.cancelable) event.preventDefault();
+      }, { passive: false });
     }
 
     document.querySelectorAll('[data-start-tutorial]').forEach(element => {
@@ -501,6 +512,8 @@ class TutorialPage {
     this.open = !onHero;
     window.tutorialOpen = this.open;
     document.body.classList.toggle('tutorial-open', this.open);
+    // The opening screen is locked to the screen: see "on-hero" in the styles.
+    document.documentElement.classList.toggle('on-hero', !this.open);
 
     if (container) container.classList.toggle('active', this.open);
     if (progressBar) progressBar.style.display = this.open ? 'flex' : 'none';
