@@ -182,3 +182,8 @@
   .tutorial-hero > .ascii-settings-toggle { top: 1rem; left: 1rem; width: 44px; height: 44px; }
   .tutorial-hero > .ascii-settings { top: calc(1rem + 54px); left: 1rem; }
 }
+
+/* Links inside the tutorial text */
+a:not([class]) {
+  color: #00ffff;
+}
