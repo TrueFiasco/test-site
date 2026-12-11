@@ -252,6 +252,7 @@ class ControlPanelRenderer {
       ${this.generateFilterControl()}
       ${this.generateMotionControl()}
       ${this.generateButtons()}
+      ${this.generateTitleToggle()}
       ${this.generateInfoSection()}
     `;
   }
@@ -427,6 +428,19 @@ class ControlPanelRenderer {
     
     html += '</div>';
     return html;
+  }
+
+  /** A button that hides the title, for any shader that can. */
+  generateTitleToggle() {
+    if (typeof this.shader.setTitleVisible !== 'function') return '';
+    const hidden = this.shader.titleVisible === false;
+    return `
+      <div class="button-group">
+        <button class="control-button wide" id="toggle-title" data-action="toggleTitle">
+          ${hidden ? 'Show title' : 'Hide title'}
+        </button>
+      </div>
+    `;
   }
 
   generateButtonRow(buttons) {
@@ -670,6 +684,13 @@ class ControlPanelRenderer {
     const actionMap = window.TesseractActionMap || {};
     
     switch (action) {
+      case 'toggleTitle':
+        if (typeof this.shader.setTitleVisible === 'function') {
+          const visible = this.shader.setTitleVisible(this.shader.titleVisible === false);
+          button.textContent = visible ? 'Hide title' : 'Show title';
+        }
+        break;
+
       case 'resetAll':
         if (typeof this.shader.resetAll === 'function') {
           this.shader.resetAll();

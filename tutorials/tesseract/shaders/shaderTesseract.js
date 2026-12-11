@@ -103,6 +103,7 @@ class TesseractShader extends GenericShader {
       uniform vec2 u_resolution;
       uniform sampler2D u_vertices;
       uniform sampler2D u_textTexture;
+      uniform float u_showTitle;
       
       // Original uniform for desktop compatibility
       uniform vec3 u_rotation;        // RX, RY, RWY (original system)
@@ -166,7 +167,7 @@ class TesseractShader extends GenericShader {
         st.x *= u_resolution.x / u_resolution.y;
         
         vec4 textSample = texture2D(u_textTexture, screenSt);
-        float textMask = textSample.r;
+        float textMask = textSample.r * u_showTitle;
         
         mat4 finalRotation;
         
@@ -285,6 +286,7 @@ class TesseractShader extends GenericShader {
       u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
       u_vertices: { value: vertexTexture },
       u_textTexture: { value: textTexture },
+      u_showTitle: { value: this.titleVisible === false ? 0.0 : 1.0 },
       
       // Original uniform (desktop compatibility)
       u_rotation: { value: new THREE.Vector3(0, 0, 0) },  // RX, RY, RWY
@@ -496,6 +498,14 @@ class TesseractShader extends GenericShader {
     });
     
     return vertexData;
+  }
+
+  /** Show or hide the title drawn into the picture. */
+  setTitleVisible(visible) {
+    this.titleVisible = !!visible;
+    if (this.uniforms && this.uniforms.u_showTitle) this.uniforms.u_showTitle.value = visible ? 1.0 : 0.0;
+    document.documentElement.classList.toggle('title-hidden', !visible);
+    return this.titleVisible;
   }
 
   async createTesseractTextTexture() {

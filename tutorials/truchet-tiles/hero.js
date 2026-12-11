@@ -76,7 +76,8 @@
     'uniform vec2 uRes;',
     'uniform float uCell;',      // size of the biggest tile, in pixels
     'uniform float uFlip;',      // the clock the tiles turn by
-    'uniform vec4 uPanel;',      // the text block: centre x, y and half size, in pixels
+    'uniform vec4 uPanel;',
+    'uniform float uShade;',     // 0 when the title is hidden      // the text block: centre x, y and half size, in pixels
     MASK,
     'float disc(vec2 f, vec2 c, float r, float aa){ return 1.0 - smoothstep(r - aa, r + aa, length(f - c)); }',
     // One tile. f: position in the tile picture, -0.5 to 0.5, the tile itself
@@ -142,7 +143,7 @@
     '  vec2 d = abs(gl_FragCoord.xy - uPanel.xy) - uPanel.zw;',
     '  float box = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);',
     '  float shade = 1.0 - smoothstep(-0.02 * uRes.y, 0.14 * uRes.y, box);',
-    '  col = mix(col, col * 0.16 + vec3(0.0, 0.012, 0.016), shade * 0.94);',
+    '  col = mix(col, col * 0.16 + vec3(0.0, 0.012, 0.016), shade * 0.94 * uShade);',
     '  gl_FragColor = vec4(col, 1.0);',
     '}'
   ].join('\n');
@@ -346,6 +347,7 @@
     gl.uniform2f(u('uBlob'), blobX, blobY);
     gl.uniform1f(u('uRadius'), radius);
     gl.uniform4f(u('uPanel'), this.panel[0], this.panel[1], this.panel[2], this.panel[3]);
+    gl.uniform1f(u('uShade'), this.titleHidden ? 0 : 1);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
 
@@ -405,6 +407,7 @@
     CONTROLS.forEach(function (c) {
       html += '<label class="truchet-row"><span>' + c.label + '</span><input type="range" id="truchet-' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"><output id="truchet-' + c.id + '-out"></output></label>';
     });
+    html += '<label class="truchet-row truchet-check"><span>Hide title</span><input type="checkbox" id="truchet-hide-title"></label>';
     html += '<button type="button" class="truchet-reset" id="truchet-reset">Reset</button>';
     panel.innerHTML = html;
 
@@ -423,8 +426,14 @@
         if (truchet.reducedMotion) truchet.settle();
       });
     });
+    var hide = document.getElementById('truchet-hide-title');
+    function setHidden(on) {
+      truchet.titleHidden = on; hide.checked = on; document.documentElement.classList.toggle('title-hidden', on);
+      if (truchet.reducedMotion) truchet.settle();
+    }
+    hide.addEventListener('change', function () { setHidden(hide.checked); });
     document.getElementById('truchet-reset').addEventListener('click', function () {
-      truchet.reset(); truchet.resize(); show();
+      truchet.reset(); truchet.resize(); setHidden(false); show();
       if (truchet.reducedMotion) truchet.settle();
     });
 

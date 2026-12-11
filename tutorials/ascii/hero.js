@@ -60,7 +60,7 @@
     'precision highp float;',
     'uniform sampler2D uAtlas; uniform sampler2D uTrail; uniform sampler2D uTitle;',
     'uniform vec2 uRes; uniform vec2 uGrid; uniform vec2 uAtlasGrid; uniform vec2 uInset;',
-    'uniform float uNum; uniform float uBlend; uniform float uNoiseAmp; uniform float uTz; uniform float uIntensity; uniform float uHasTitle; uniform float uTime;',
+    'uniform float uNum; uniform float uBlend; uniform float uNoiseAmp; uniform float uTz; uniform float uIntensity; uniform float uHasTitle; uniform float uQuiet; uniform float uTime;',
     'float hash(vec3 p){ p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }',
     'float vnoise(vec3 x){',
     '  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);',
@@ -89,7 +89,7 @@
     '  float glow = clamp(trail * (0.4 + uIntensity), 0.0, 1.0);',
     // keep the middle darker so the title stays readable
     '  vec2 m = (uv - 0.5) * vec2(1.0, 1.25);',
-    '  float quiet = mix(0.45, 1.0, smoothstep(0.12, 0.55, length(m)));',
+    '  float quiet = mix(1.0, mix(0.45, 1.0, smoothstep(0.12, 0.55, length(m))), uQuiet);',
     '  vec3 base = vec3(0.62, 0.68, 0.72) * 0.34 * quiet;',
     '  vec3 lit = vec3(0.35, 1.0, 1.0);',
     '  vec3 colour = mix(base, lit, glow) * letters(uv) + vec3(0.0, 0.05, 0.06) * glow * 0.6;',
@@ -399,7 +399,8 @@
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.trailA.tex);
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.titleTex);
     gl.uniform1i(p.u.uAtlas, 0); gl.uniform1i(p.u.uTrail, 1); gl.uniform1i(p.u.uTitle, 2);
-    gl.uniform1f(p.u.uHasTitle, this.hasTitle ? 1 : 0);
+    gl.uniform1f(p.u.uHasTitle, this.hasTitle && !this.titleHidden ? 1 : 0);
+    gl.uniform1f(p.u.uQuiet, this.titleHidden ? 0 : 1);
     gl.uniform1f(p.u.uTime, this.reducedMotion ? 0 : (now / 1000) % 1000);
     gl.uniform2f(p.u.uRes, this.canvas.width, this.canvas.height);
     var grid = this.grid();
@@ -423,6 +424,7 @@
     CONTROLS.forEach(function (c) {
       html += '<label class="ascii-row"><span>' + c.label + '</span><input type="range" id="ascii-' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"><output id="ascii-' + c.id + '-out"></output></label>';
     });
+    html += '<label class="ascii-row ascii-check"><span>Hide title</span><input type="checkbox" id="ascii-hide-title"></label>';
     html += '<button type="button" class="ascii-reset" id="ascii-reset">Reset</button>';
     panel.innerHTML = html;
 
@@ -438,7 +440,10 @@
     CONTROLS.forEach(function (c) {
       document.getElementById('ascii-' + c.id).addEventListener('input', function (e) { s[c.id] = parseFloat(e.target.value); show(); });
     });
-    document.getElementById('ascii-reset').addEventListener('click', function () { ascii.reset(); show(); });
+    var hide = document.getElementById('ascii-hide-title');
+    function setHidden(on) { ascii.titleHidden = on; hide.checked = on; document.documentElement.classList.toggle('title-hidden', on); }
+    hide.addEventListener('change', function () { setHidden(hide.checked); });
+    document.getElementById('ascii-reset').addEventListener('click', function () { ascii.reset(); setHidden(false); show(); });
 
     function setOpen(open) { panel.hidden = !open; cog.setAttribute('aria-expanded', open ? 'true' : 'false'); }
     cog.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });

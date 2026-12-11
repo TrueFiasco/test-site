@@ -192,3 +192,21 @@ a:not([class]) {
 .tutorial-hero.has-ascii {
   touch-action: none;
 }
+
+/* "Hide title" in the settings panel: the title, text and stages go, Start stays */
+.title-hidden .tutorial-hero > h1,
+.title-hidden .tutorial-hero > p,
+.title-hidden .tutorial-hero > .hero-stages {
+  visibility: hidden;
+}
+
+.ascii-settings .ascii-row.ascii-check {
+  grid-template-columns: 7.2rem auto;
+  justify-content: start;
+}
+
+.ascii-settings input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--primary-color);
+}

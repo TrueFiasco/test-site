@@ -85,6 +85,12 @@
             animation: gradientShift 3s ease-in-out infinite;
         }
 
+        /* "Hide title" in the settings panel */
+        .title-hidden .hero-title,
+        .title-hidden .hero-subtitle {
+            visibility: hidden;
+        }
+
         .hero-subtitle {
             font-size: 2.25rem;
             margin-bottom: 2rem;
@@ -1082,10 +1088,11 @@
     <!-- Framework Scripts. three.js loads here, not in the head, so the page paints first. -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="framework/core/genericShader.js"></script>
-    <script src="framework/core/controlPanelRenderer.js"></script>
+    <script src="framework/core/controlPanelRenderer.js?v=3"></script>
     <script src="shared/components/mobileMotionControl.js"></script>
+    <script src="shared/components/hideTitle.js?v=1"></script>
     <script src="homepageControlConfig.js"></script>
-    <script src="tutorials/tesseract/shaders/shaderTesseract.js"></script>
+    <script src="tutorials/tesseract/shaders/shaderTesseract.js?v=2"></script>
     <script src="homepageShader.js"></script>
 
     <script>
