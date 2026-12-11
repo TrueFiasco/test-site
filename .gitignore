@@ -3,6 +3,6 @@ _private/
 .claude/
 
 # Draft tutorials, not finished
-tutorials/ascii/
+tutorials/ascii/assets/images_src/
 tutorials/truchet-tiles/
 tutorials/fiascode/

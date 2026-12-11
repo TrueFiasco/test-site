@@ -1,0 +1,184 @@
+/* ASCII Tiles: the opening screen's background and its settings window. */
+
+.tutorial-hero > canvas.ascii-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.tutorial-hero.has-ascii {
+  background: #0a0a0a;
+  overflow: hidden;
+}
+
+.tutorial-hero.has-ascii h1,
+.tutorial-hero.has-ascii p {
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+.tutorial-hero.has-ascii h1 {
+  text-shadow: 0 0 30px var(--shadow-glow), 0 0 14px rgba(0, 0, 0, 0.9);
+}
+
+/* The description: white, a little heavier, with a soft dark shadow behind it */
+.tutorial-hero.has-ascii p {
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 14px rgba(0, 0, 0, 0.9), 0 0 34px rgba(0, 0, 0, 0.85);
+}
+
+/* The title and description are drawn in gold by hero.js. The real text stays
+   for screen readers and search engines, in place but unseen. */
+.tutorial-hero.has-glass-title h1,
+.tutorial-hero.has-glass-title h1 + p {
+  color: transparent;
+  text-shadow: none;
+}
+
+.tutorial-hero.has-glass-title h1::selection,
+.tutorial-hero.has-glass-title h1 + p::selection {
+  background: rgba(255, 204, 51, 0.35);
+}
+
+/* The title, half as big again (held back on a phone so it still fits on one line) */
+.tutorial-hero.has-ascii h1 {
+  font-size: clamp(2.6rem, 10.5vw, 9rem);
+}
+
+/* A darker Start button, so it reads over the letters */
+.tutorial-hero.has-ascii .hero-start:not(:hover):not(:focus-visible) {
+  background: rgba(0, 8, 10, 0.88);
+}
+
+/* The cog */
+.tutorial-hero > .ascii-settings-toggle {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  z-index: 20;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+
+.tutorial-hero > .ascii-settings-toggle[hidden] {
+  display: none;
+}
+
+.tutorial-hero > .ascii-settings-toggle:hover,
+.tutorial-hero > .ascii-settings-toggle:focus-visible {
+  background: var(--hover-bg);
+  border-color: var(--border-glow);
+  transform: rotate(90deg);
+}
+
+.ascii-settings-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: var(--text-primary);
+}
+
+/* The panel */
+.tutorial-hero > .ascii-settings {
+  position: absolute;
+  top: calc(2rem + 62px);
+  left: 2rem;
+  z-index: 20;
+  width: min(340px, calc(100vw - 2rem));
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-light);
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(15px);
+  text-align: left;
+  cursor: default;
+}
+
+.tutorial-hero > .ascii-settings[hidden] {
+  display: none;
+}
+
+.ascii-settings h4 {
+  margin: 0 0 0.8rem 0;
+  color: var(--primary-color);
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.ascii-settings .ascii-row {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr 2.6rem;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.65rem;
+  color: var(--text-primary);
+  font-family: Arial, sans-serif;
+  font-size: 0.82rem;
+}
+
+.ascii-settings .ascii-row.ascii-text {
+  grid-template-columns: 7.2rem 1fr;
+}
+
+.ascii-settings input[type="text"] {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
+
+.ascii-settings input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.ascii-settings input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary-color);
+}
+
+.ascii-settings output {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.ascii-settings .ascii-reset {
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  background: var(--hover-bg);
+  color: var(--text-primary);
+  font-family: 'Orbitron', Arial, sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.ascii-settings .ascii-reset:hover,
+.ascii-settings .ascii-reset:focus-visible {
+  border-color: var(--border-glow);
+  color: var(--primary-color);
+}
+
+@media (max-width: 600px) {
+  .tutorial-hero > .ascii-settings-toggle { top: 1rem; left: 1rem; width: 44px; height: 44px; }
+  .tutorial-hero > .ascii-settings { top: calc(1rem + 54px); left: 1rem; }
+}
