@@ -15,12 +15,13 @@
   <meta property="og:image:alt" content="Truchet Tiles in gold letters beside black and white tiles that shrink towards one spot">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../framework/styles/tutorial.css" />
-  <link rel="stylesheet" href="./hero.css?v=1" />
+  <link rel="stylesheet" href="./hero.css?v=2" />
 </head>
 <body>
-  <!-- Opening screen. For a picture behind it, add the class has-image and
-       style="background-image: url('assets/hero.jpg')". -->
+  <!-- Opening screen. The background is drawn by hero.js: the tutorial's own idea,
+       running in the browser. -->
   <div class="tutorial-hero" id="heroSection">
+    <canvas class="truchet-hero-canvas" id="truchetHeroCanvas" aria-hidden="true"></canvas>
     <button type="button" class="nav-btn close-btn hero-leave" data-leave-tutorial aria-label="Leave the tutorial">×</button>
     <h1>Truchet Tiles</h1>
     <p>Truchet tiles in TouchDesigner: five layers of instanced tiles that grow under the mouse. A Texture 3D TOP, a feedback loop and instancing. No shader code.</p>
@@ -38,6 +39,7 @@
   <script src="../../shared/components/mobileSwipeGestures.js"></script>
 
   <!-- This tutorial -->
+  <script src="./hero.js?v=3"></script>
   <script src="./content.js?v=8"></script>
   <script src="./hotspots.js?v=2"></script>
 
