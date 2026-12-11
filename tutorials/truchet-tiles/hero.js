@@ -2,6 +2,7 @@
  * Truchet Tiles: the opening screen's background.
  * The tutorial's own idea, running in the browser: five layers of Truchet
  * tiles, each twice as fine as the last. A soft blob follows the pointer.
+ * The cog opens its settings.
  * Where it is bright enough, a layer's tiles grow in; when it leaves they
  * shrink away. Two passes: a small "state" texture remembers how grown each
  * tile is (the feedback loop), and the main pass draws the tiles.
@@ -16,6 +17,16 @@
     { thresh: 0.30, growth: 0.10, death: 0.04 },
     { thresh: 0.55, growth: 0.08, death: 0.03 },
     { thresh: 0.80, growth: 0.05, death: 0.02 }
+  ];
+
+  // What the cog's panel can change. tile 0 = fit the screen.
+  var DEFAULTS = { tile: 0, brush: 0.42, grow: 1, fade: 1, flip: 1 };
+  var CONTROLS = [
+    { id: 'tile', label: 'Tile size (px)', min: 60, max: 480, step: 4 },
+    { id: 'brush', label: 'Brush size', min: 0.1, max: 1, step: 0.01 },
+    { id: 'grow', label: 'Grow speed', min: 0.1, max: 3, step: 0.05 },
+    { id: 'fade', label: 'Fade speed', min: 0.1, max: 3, step: 0.05 },
+    { id: 'flip', label: 'Flip speed', min: 0, max: 6, step: 0.1 }
   ];
 
   var VERT = 'attribute vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }';
@@ -64,6 +75,7 @@
     'uniform vec2 uStateRes;',
     'uniform vec2 uRes;',
     'uniform float uCell;',      // size of the biggest tile, in pixels
+    'uniform float uFlip;',      // the clock the tiles turn by
     'uniform vec4 uPanel;',      // the text block: centre x, y and half size, in pixels
     MASK,
     'float disc(vec2 f, vec2 c, float r, float aa){ return 1.0 - smoothstep(r - aa, r + aa, length(f - c)); }',
@@ -87,7 +99,7 @@
     '}',
     // A quarter turn per tile, from slow noise, so tiles flip now and then.
     'float turnOf(vec2 cell, float seed){',
-    '  float t = uTime * 0.035 + hash(cell + seed) * 7.0;',
+    '  float t = uFlip + hash(cell + seed) * 7.0;',
     '  float n = mix(hash(cell + seed + floor(t) * 1.37), hash(cell + seed + (floor(t) + 1.0) * 1.37), smoothstep(0.35, 0.65, fract(t)));',
     '  return floor(n * 3.999);',
     '}',
@@ -164,6 +176,9 @@
     this.pointer = { x: 0.5, y: 0.5, active: false, last: -1e9 };
     this.blob = { x: 0.7, y: 0.4 };
     this.time = 0;
+    this.flipClock = 0;
+    this.settings = {};
+    this.reset();
     this.last = 0;
     this.visible = true;
 
@@ -183,6 +198,16 @@
     this.flip = 0;
     this.resize();
   }
+
+  /** Back to the defaults. */
+  TruchetHero.prototype.reset = function () {
+    for (var k in DEFAULTS) this.settings[k] = DEFAULTS[k];
+  };
+
+  /** The biggest tile, in screen pixels: about five across, never tiny on a phone. */
+  TruchetHero.prototype.autoTile = function () {
+    return Math.round(Math.max(this.hero.getBoundingClientRect().width / 5, 150));
+  };
 
   TruchetHero.prototype.makeTarget = function (w, h) {
     var gl = this.gl;
@@ -213,8 +238,7 @@
       this.canvas.width = w;
       this.canvas.height = h;
     }
-    // The biggest tile: about ten across on a wide screen, never tiny on a phone.
-    var cellCss = Math.max(rect.width / 10, 96);
+    var cellCss = this.settings.tile || this.autoTile();
     this.cell = cellCss * dpr;
     this.across = w / this.cell;
     this.down = h / this.cell;
@@ -263,6 +287,7 @@
     var dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 1 / 60;
     this.last = now;
     this.time += dt;
+    this.flipClock += dt * 0.035 * this.settings.flip;
     var t = this.time;
 
     // Where the blob wants to be: the pointer, or a slow wander when there is none.
@@ -281,7 +306,7 @@
 
     var blobX = this.blob.x * this.across;
     var blobY = (1 - this.blob.y) * this.down;
-    var radius = Math.max(1.6, Math.min(this.across, this.down) * 0.42);
+    var radius = Math.max(0.3, Math.min(this.across, this.down) * this.settings.brush);
     var steps = dt * 60;
 
     // Pass 1: grow and shrink.
@@ -299,9 +324,10 @@
     gl.uniform1f(u('uTime'), t);
     gl.uniform4f(u('uThresh'), LAYERS[0].thresh, LAYERS[1].thresh, LAYERS[2].thresh, LAYERS[3].thresh);
     // State is stored in 8 bits, so a step can never be smaller than 1/255.
-    var g = function (v) { return Math.max(v * steps, 1.01 / 255); };
-    gl.uniform4f(u('uGrow'), g(LAYERS[0].growth), g(LAYERS[1].growth), g(LAYERS[2].growth), g(LAYERS[3].growth));
-    gl.uniform4f(u('uDie'), g(LAYERS[0].death), g(LAYERS[1].death), g(LAYERS[2].death), g(LAYERS[3].death));
+    var st = this.settings;
+    var g = function (v, k) { return Math.max(v * steps * k, 1.01 / 255); };
+    gl.uniform4f(u('uGrow'), g(LAYERS[0].growth, st.grow), g(LAYERS[1].growth, st.grow), g(LAYERS[2].growth, st.grow), g(LAYERS[3].growth, st.grow));
+    gl.uniform4f(u('uDie'), g(LAYERS[0].death, st.fade), g(LAYERS[1].death, st.fade), g(LAYERS[2].death, st.fade), g(LAYERS[3].death, st.fade));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     this.flip = 1 - this.flip;
 
@@ -316,6 +342,7 @@
     gl.uniform2f(u('uRes'), this.canvas.width, this.canvas.height);
     gl.uniform1f(u('uCell'), this.cell);
     gl.uniform1f(u('uTime'), t);
+    gl.uniform1f(u('uFlip'), this.flipClock);
     gl.uniform2f(u('uBlob'), blobX, blobY);
     gl.uniform1f(u('uRadius'), radius);
     gl.uniform4f(u('uPanel'), this.panel[0], this.panel[1], this.panel[2], this.panel[3]);
@@ -331,6 +358,12 @@
     };
   };
 
+  /** No motion: let the tiles grow to rest once, then hold the picture. */
+  TruchetHero.prototype.settle = function () {
+    this.last = 0;
+    for (var i = 0; i < 90; i++) this.frame(1000 + i * 16.7);
+  };
+
   TruchetHero.prototype.start = function () {
     var self = this;
     var hero = this.hero;
@@ -344,7 +377,7 @@
     hero.addEventListener('pointermove', move, { passive: true });
     hero.addEventListener('pointerdown', move, { passive: true });
     hero.addEventListener('pointerleave', function () { self.pointer.active = false; });
-    var onResize = function () { self.resize(); };
+    var onResize = function () { self.resize(); if (self.onResize) self.onResize(); };
     if (window.ResizeObserver) new ResizeObserver(onResize).observe(hero);
     else window.addEventListener('resize', onResize);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { self.measurePanel(); });
@@ -353,8 +386,7 @@
     }
 
     if (this.reducedMotion) {
-      // No motion: let the tiles grow to rest once, then hold the picture.
-      for (var i = 0; i < 90; i++) this.frame(1000 + i * 16.7);
+      this.settle();
       return;
     }
     var loop = function (now) {
@@ -365,6 +397,47 @@
     requestAnimationFrame(loop);
   };
 
+  /** The settings window: a cog that opens a small panel. */
+  function buildPanel(truchet) {
+    var cog = document.getElementById('truchetSettingsToggle'), panel = document.getElementById('truchetSettings');
+    if (!cog || !panel) return;
+    var s = truchet.settings, html = '<h4>Truchet background</h4>';
+    CONTROLS.forEach(function (c) {
+      html += '<label class="truchet-row"><span>' + c.label + '</span><input type="range" id="truchet-' + c.id + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '"><output id="truchet-' + c.id + '-out"></output></label>';
+    });
+    html += '<button type="button" class="truchet-reset" id="truchet-reset">Reset</button>';
+    panel.innerHTML = html;
+
+    function show() {
+      CONTROLS.forEach(function (c) {
+        var v = c.id === 'tile' ? (s.tile || truchet.autoTile()) : s[c.id];
+        document.getElementById('truchet-' + c.id).value = v;
+        document.getElementById('truchet-' + c.id + '-out').textContent = c.step < 1 ? Number(v).toFixed(2) : v;
+      });
+    }
+    CONTROLS.forEach(function (c) {
+      document.getElementById('truchet-' + c.id).addEventListener('input', function (e) {
+        s[c.id] = parseFloat(e.target.value);
+        if (c.id === 'tile') truchet.resize();
+        show();
+        if (truchet.reducedMotion) truchet.settle();
+      });
+    });
+    document.getElementById('truchet-reset').addEventListener('click', function () {
+      truchet.reset(); truchet.resize(); show();
+      if (truchet.reducedMotion) truchet.settle();
+    });
+
+    function setOpen(open) { panel.hidden = !open; cog.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) show(); }
+    cog.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
+    // a click or key inside the panel must not start the tutorial
+    ['click', 'pointerdown', 'keydown'].forEach(function (type) { panel.addEventListener(type, function (e) { e.stopPropagation(); }); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    truchet.onResize = show;   // the fitted tile size follows the screen
+    cog.hidden = false;
+    show();
+  }
+
   function init() {
     var hero = document.getElementById('heroSection');
     var canvas = document.getElementById('truchetHeroCanvas');
@@ -374,6 +447,7 @@
       hero.classList.add('has-truchet');
       t.resize();
       t.start();
+      buildPanel(t);
       window.truchetHero = t;
     } catch (err) {
       // No WebGL: the plain opening screen stays.
