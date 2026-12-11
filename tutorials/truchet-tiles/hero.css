@@ -158,3 +158,8 @@ a:not([class]) {
   .tutorial-hero > .truchet-settings-toggle { top: 1rem; left: 1rem; width: 44px; height: 44px; }
   .tutorial-hero > .truchet-settings { top: calc(1rem + 54px); left: 1rem; }
 }
+
+/* A finger on the background draws on it; it does not scroll or zoom the page. */
+.tutorial-hero.has-truchet {
+  touch-action: none;
+}

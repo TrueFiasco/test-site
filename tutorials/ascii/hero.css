@@ -187,3 +187,8 @@
 a:not([class]) {
   color: #00ffff;
 }
+
+/* A finger on the background draws on it; it does not scroll or zoom the page. */
+.tutorial-hero.has-ascii {
+  touch-action: none;
+}

@@ -287,8 +287,13 @@ class TutorialPage {
         }
       }
     } else if (hero) {
+      // With a finger, only the Start button opens the tutorial: a touch on
+      // the background is for playing with it.
+      let lastPointer = 'mouse';
+      hero.addEventListener('pointerdown', event => { lastPointer = event.pointerType || 'mouse'; }, { passive: true });
       hero.addEventListener('click', event => {
         if (event.target.closest('a, button, [data-leave-tutorial]')) return;
+        if (lastPointer === 'touch' || lastPointer === 'pen') return;
         this.openTutorial();
       });
     }
