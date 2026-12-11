@@ -73,26 +73,87 @@ class MobileMotionControl {
       this.indicator.addEventListener('click', this.toggleMotionControl.bind(this));
     }
     
-    if (hasStoredConsent) {
-      this.isPermissionGranted = true;
-      this.startGlassAttachedDetection();
-      this.autoEnableMotionControl();
+    // iPhones only hand out motion data after a tap asks for it, on every
+    // visit. So there, wait for the Magic Window button (toggleFromButton).
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      this.syncButtons();
       return;
     }
-    
-    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-      this.showPermissionPrompt();
-    } else {
-      this.isPermissionGranted = true;
-      this.startGlassAttachedDetection();
-      this.autoEnableMotionControl();
-      localStorage.setItem('motionControlConsent', 'granted');
+
+    // Everywhere else there is nothing to ask: start, unless it was switched off.
+    if (storedConsent !== 'off') {
+      this.grant();
     }
+    this.syncButtons();
+  }
+
+  /** Motion is allowed: remember it in both places it is looked up, and start. */
+  grant() {
+    this.isPermissionGranted = true;
+    try {
+      localStorage.setItem('motionControlConsent', 'granted');
+      localStorage.setItem('tutorial_motion_consent', 'true');
+    } catch (e) { /* private browsing: carry on without remembering */ }
+    this.startGlassAttachedDetection();
+    this.autoEnableMotionControl();
+  }
+
+  /**
+   * The Magic Window and Motion Control buttons call this, from the tap itself.
+   * Returns true when motion is on afterwards.
+   */
+  async toggleFromButton() {
+    if (!this.isSupported) return false;
+
+    if (!this.isPermissionGranted) {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        let response = 'denied';
+        try {
+          response = await DeviceOrientationEvent.requestPermission();
+        } catch (error) {
+          console.error('Motion permission request failed:', error);
+        }
+        if (response !== 'granted') {
+          this.syncButtons();
+          return false;
+        }
+      }
+      this.grant();
+      this.syncButtons();
+      return this.isActive;
+    }
+
+    if (this.isActive) {
+      this.disable();
+      this.wantActive = false;
+      try { localStorage.setItem('motionControlConsent', 'off'); } catch (e) { /* ignore */ }
+    } else {
+      try { localStorage.setItem('motionControlConsent', 'granted'); } catch (e) { /* ignore */ }
+      this.isCalibrated = false;   // hold the phone how you like, then switch on
+      this.autoEnableMotionControl();
+    }
+    this.syncButtons();
+    return this.isActive;
+  }
+
+  /** Make the panel's buttons say whether motion is on. */
+  syncButtons() {
+    const on = this.isActive;
+    const paint = (button, label) => {
+      if (!button) return;
+      if (label) button.textContent = label;
+      button.classList.toggle('disabled', !on);
+      button.style.background = on ? 'rgba(0, 255, 127, 0.3)' : 'rgba(255, 100, 100, 0.3)';
+      button.style.borderColor = on ? 'rgba(0, 255, 127, 0.6)' : 'rgba(255, 100, 100, 0.5)';
+    };
+    paint(document.getElementById('toggle-magic-window'));
+    paint(document.getElementById('motion-control-toggle'), on ? 'Disable' : 'Enable');
   }
   
   autoEnableMotionControl() {
     
     this.isActive = true;
+    this.wantActive = true;
     
     // Enable device orientation in enhanced shader
     if (this.tesseractShader && typeof this.tesseractShader.enableDeviceOrientation === 'function') {
@@ -108,11 +169,8 @@ class MobileMotionControl {
       window.tutorialOpen = window.tutorialOpen || false;
     }
     
-    // Auto-calibrate after brief delay
-    setTimeout(() => {
-      this.calibrateOrientation();
-    }, 1500);
-    
+    // The first reading after this becomes the resting position
+    // (see handleGlassAttachedOrientation).
   }
   
   // Permission methods (unchanged)
@@ -284,15 +342,24 @@ class MobileMotionControl {
   
   // FIXED: GLASS-ATTACHED ORIENTATION HANDLER (Position-based, not velocity-based)
   handleGlassAttachedOrientation(event) {
-    const currentSection = window.currentSection || 0;
-    if (currentSection !== 0 || !this.isActive || !this.isCalibrated) {
-      return;
-    }
-    
+    // Some phones send one empty reading first
+    if (event.alpha === null && event.beta === null && event.gamma === null) return;
+
     // Get raw orientation data
     this.orientationData.alpha = event.alpha || 0;  // Compass (Z-axis)
     this.orientationData.beta = event.beta || 0;    // Pitch (X-axis)
     this.orientationData.gamma = event.gamma || 0;   // Roll (Y-axis)
+
+    const currentSection = window.currentSection || 0;
+    if (currentSection !== 0 || !this.isActive) {
+      return;
+    }
+
+    // How the phone is held when motion starts is the resting position
+    if (!this.isCalibrated) {
+      this.calibrateOrientation();
+      this.currentOrientation = { rx: 0, ry: 0, rz: 0 };
+    }
     
     // Calculate deltas from calibration point
     const deltaAlpha = this.normalizeAngle(this.orientationData.alpha - this.orientationData.calibration.alpha);
@@ -404,6 +471,12 @@ class MobileMotionControl {
   }
   
   enable() {
+    // Back on the opening screen: carry on if motion was on before the tutorial
+    if (this.isSupported && this.isPermissionGranted && this.wantActive && !this.isActive) {
+      this.isCalibrated = false;
+      this.autoEnableMotionControl();
+      this.syncButtons();
+    }
     if (this.isSupported && this.isPermissionGranted) {
       const currentSection = window.currentSection || 0;
       if (currentSection === 0 && this.indicator) {

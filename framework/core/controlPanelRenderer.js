@@ -577,6 +577,11 @@ class ControlPanelRenderer {
   }
 
   handleMotionControlToggle(button) {
+    // The motion control owns the permission and the sensor; ask it.
+    if (window.mobileMotionControl && typeof window.mobileMotionControl.toggleFromButton === 'function') {
+      window.mobileMotionControl.toggleFromButton();
+      return;
+    }
     const hasConsent = this.shader.canUseMotion();
     const isActive = this.shader.isMotionControlActive && this.shader.isMotionControlActive();
     
@@ -705,7 +710,10 @@ class ControlPanelRenderer {
         break;
         
       case 'toggleMotionControl':
-        if (typeof this.shader.toggleMotionControl === 'function') {
+        // The motion control owns the permission and the sensor; ask it.
+        if (window.mobileMotionControl && typeof window.mobileMotionControl.toggleFromButton === 'function') {
+          window.mobileMotionControl.toggleFromButton();
+        } else if (typeof this.shader.toggleMotionControl === 'function') {
           const enabled = this.shader.toggleMotionControl();
           this.updateButtonToggleState(button, enabled, 'Motion');
         }
