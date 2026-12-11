@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Truchet tiles in TouchDesigner: instancing, a 3D texture and feedback | TRUE FIASCO</title>
+  <meta name="description" content="A free TouchDesigner tutorial in 17 sections: five layers of instanced Truchet tiles that grow under the mouse, with a Texture 3D TOP and a feedback loop. No shader code.">
+  <meta property="og:title" content="Truchet tiles in TouchDesigner | TRUE FIASCO">
+  <meta property="og:description" content="A free TouchDesigner tutorial in 17 sections: five layers of instanced Truchet tiles that grow under the mouse, with a Texture 3D TOP and a feedback loop. No shader code.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://truefiasco.org/tutorials/truchet-tiles/">
+  <meta property="og:image" content="https://truefiasco.org/tutorials/truchet-tiles/assets/share.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Truchet Tiles in gold letters beside black and white tiles that shrink towards one spot">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../framework/styles/tutorial.css" />
+  <link rel="stylesheet" href="./hero.css?v=1" />
+</head>
+<body>
+  <!-- Opening screen. For a picture behind it, add the class has-image and
+       style="background-image: url('assets/hero.jpg')". -->
+  <div class="tutorial-hero" id="heroSection">
+    <button type="button" class="nav-btn close-btn hero-leave" data-leave-tutorial aria-label="Leave the tutorial">×</button>
+    <h1>Truchet Tiles</h1>
+    <p>Truchet tiles in TouchDesigner: five layers of instanced tiles that grow under the mouse. A Texture 3D TOP, a feedback loop and instancing. No shader code.</p>
+    <div class="hero-stages" aria-hidden="true">
+      <span data-stage="data">Data</span><span>→</span><span data-stage="programming">Programming</span><span>→</span><span data-stage="art">Art</span>
+    </div>
+    <button type="button" class="hero-start" data-start-tutorial>Start the tutorial</button>
+  </div>
+
+  <!-- Framework -->
+  <script src="../../framework/core/contentBlockManager.js"></script>
+  <script src="../../framework/core/hotspotManager.js"></script>
+  <script src="../../framework/core/sectionScrollNavigator.js"></script>
+  <script src="../../framework/core/tutorialPage.js"></script>
+  <script src="../../shared/components/mobileSwipeGestures.js"></script>
+
+  <!-- This tutorial -->
+  <script src="./content.js?v=8"></script>
+  <script src="./hotspots.js?v=2"></script>
+
+  <script>
+    new TutorialPage({
+      content: window.TutorialContent,
+      hotspots: window.TutorialHotspots
+    }).start();
+  </script>
+</body>
+</html>

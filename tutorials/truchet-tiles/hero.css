@@ -1,0 +1,6 @@
+/* Truchet Tiles tutorial: page styles. */
+
+/* Links inside the tutorial text */
+a:not([class]) {
+  color: #00ffff;
+}
