@@ -15,8 +15,8 @@
   }
   var style = document.createElement('style');
   style.textContent =
-    rule('') + ' { opacity: 0.04; transition: opacity 0.35s ease; }\n' +
-    rule('.shown') + ' { opacity: 1; }\n' +
+    rule('') + ' { opacity: 0.04 !important; transition: opacity 0.35s ease !important; }\n' +
+    rule('.shown') + ' { opacity: 1 !important; }\n' +
     'html.title-hidden .click-hint { visibility: hidden; }';
   document.head.appendChild(style);
 
