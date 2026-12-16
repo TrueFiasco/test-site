@@ -10,7 +10,7 @@ Serves https://truefiasco.org from GitHub Pages (branch `main`, root). Hand-writ
 | `index.html` | Homepage: shader hero, About, Work, Services, Tutorials, Contact. Its styles are inline. |
 | `work/` | Work index, and one folder per project (`work/<slug>/index.html` plus `media/`). |
 | `services/` | Services index, and one page per service: `interactive/`, `consulting/`, `teaching/`. |
-| `work/media/` | The showreel on the homepage: `showreel.mp4` (1280 px), `showreel-small.mp4` (854 px, for phones) and its poster. |
+| `work/media/` | The showreels. Homepage, 37 seconds: `showreel-short.mp4` (1080p), `showreel-short-small.mp4` (720p, for phones) and its poster. Work page, 90 seconds: `showreel.mp4`, `showreel-small.mp4` and its poster. |
 | `shared/site.css`, `shared/site.js` | Styles and the loop helper for the Work and Services pages. |
 | `tutorials/tesseract/` | The interactive tutorial, driven by `framework/`. |
 | `tutorials/_template/` | The folder to copy for a new tutorial. Not published: its name starts with an underscore. |

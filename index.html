@@ -927,18 +927,19 @@
 
         <!-- SHOWREEL. It plays silent while it is on screen; "Sound on" restarts
              it from the top with the music. Phones get the smaller file. To
-             replace it, overwrite the two MP4s and the poster in work/media/ and
-             raise the ?v= number so browsers fetch the new files. -->
+             replace it, overwrite the two showreel-short MP4s and the poster in
+             work/media/ and raise the ?v= number so browsers fetch the new files.
+             The full 90 seconds is on the work page. -->
         <figure class="showreel" id="showreel">
             <div class="reel-frame">
-                <video muted loop playsinline preload="none" data-autoplay data-reel poster="./work/media/showreel-poster.jpg?v=2" width="1280" height="720" aria-label="Showreel, 90 seconds: interactive installations, projection mapping and live visuals at galleries, festivals and clubs">
-                    <source src="./work/media/showreel-small.mp4?v=3" type="video/mp4" media="(max-width: 768px)">
-                    <source src="./work/media/showreel.mp4?v=3" type="video/mp4">
+                <video muted loop playsinline preload="none" data-autoplay data-reel poster="./work/media/showreel-short-poster.jpg?v=1" width="1280" height="720" aria-label="Showreel, 37 seconds: interactive installations, projection mapping and live visuals at galleries, festivals and clubs">
+                    <source src="./work/media/showreel-short-small.mp4?v=1" type="video/mp4" media="(max-width: 768px)">
+                    <source src="./work/media/showreel-short.mp4?v=1" type="video/mp4">
                 </video>
                 <button type="button" class="reel-sound" aria-pressed="false">Sound on</button>
             </div>
             <figcaption>
-                Showreel, 90 seconds. It plays without sound until you turn it on.
+                Showreel, 37 seconds. It plays without sound until you turn it on. <a href="./work/#showreel">Watch the full 90 seconds →</a>
             </figcaption>
         </figure>
 

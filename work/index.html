@@ -14,6 +14,14 @@
     <style>
         .quotes { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); margin: 1.25rem 0 0.75rem; }
         .quotes blockquote { margin: 0; padding: 1.5rem 1.6rem; border-left: 3px solid var(--teal); border-radius: 0 20px 20px 0; background: var(--card); font-size: 1.1rem; line-height: 1.7; }
+        .full-reel { margin: 1.25rem 0 0; scroll-margin-top: 10rem; }
+        .full-reel video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; border: 1px solid var(--line); background: #000; }
+        .reel-frame { position: relative; }
+        .reel-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; cursor: pointer; font-family: inherit; }
+        .reel-play:hover, .reel-play:focus-visible { transform: translate(-50%, -50%); }
+        @media (max-width: 768px) { .full-reel .reel-play { top: 42%; width: auto; padding: 0.65rem 1.3rem; font-size: 0.95rem; } }
+        .full-reel .reel-play[hidden] { display: none; }
+        .full-reel .caption { margin: 0.9rem 0 0; }
     </style>
 </head>
 <body>
@@ -62,6 +70,18 @@
             </a>
         </div>
 
+        <h2>Showreel</h2>
+        <figure class="full-reel" id="showreel">
+            <div class="reel-frame">
+            <video controls playsinline preload="metadata" poster="media/showreel-poster.jpg?v=2" width="1920" height="1080" aria-label="Showreel, 90 seconds, with music: interactive installations, projection mapping and live visuals at galleries, festivals and clubs">
+                <source src="media/showreel-small.mp4?v=3" type="video/mp4" media="(max-width: 768px)">
+                <source src="media/showreel.mp4?v=3" type="video/mp4">
+            </video>
+            <button type="button" class="btn primary reel-play" hidden>Play with sound</button>
+            </div>
+            <figcaption class="caption">The full 90 seconds, with music.</figcaption>
+        </figure>
+
         <h2>What OTTER said</h2>
         <div class="quotes">
             <blockquote>We can't thank you enough for all your hard work on the build and the evenings running your visuals. They were absolutely epic and such an incredible addition to the whole show.</blockquote>
@@ -100,5 +120,22 @@
     </footer>
 
     <script src="../shared/site.js?v=2"></script>
+    <script>
+        // The full showreel: one button that starts it with the music on.
+        (function () {
+            var video = document.querySelector('#showreel video');
+            var button = document.querySelector('.reel-play');
+            if (!video || !button) return;
+            button.hidden = false;
+            button.addEventListener('click', function () {
+                video.muted = false;
+                video.volume = 1;
+                video.play();
+                video.focus();
+            });
+            video.addEventListener('play', function () { button.hidden = true; });
+            video.addEventListener('ended', function () { button.hidden = false; });
+        })();
+    </script>
 </body>
 </html>
