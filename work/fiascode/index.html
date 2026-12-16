@@ -11,6 +11,11 @@
     <meta property="og:image" content="https://truefiasco.org/work/fiascode/media/still-1.jpg">
     <link rel="preload" href="../../fonts/spyagencycond.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="../../shared/site.css?v=4">
+    <style>
+        .stills.build { grid-template-columns: repeat(4, 1fr); margin-bottom: 2.25rem; }
+        .stills.build img { aspect-ratio: 3 / 4; height: auto; }
+        @media (max-width: 600px) { .stills.build { grid-template-columns: repeat(2, 1fr); } }
+    </style>
 </head>
 <body>
     <a href="../../" class="site-mark" aria-label="TRUE FIASCO home"><span>TRUE FIASCO</span></a>
@@ -46,7 +51,43 @@
 
         <h2>How it worked</h2>
         <p>Inside the podium, an Arduino reads a set of 3D joysticks and buttons and passes them to TouchDesigner. The visuals are audio reactive as well: they move with the music, and whoever is at the podium steers them.</p>
-        <p>There are more than 12 scenes. The podium's parts were designed for CNC and laser cutting.</p>
+        <p>There are over a dozen scenes. The podium's parts were designed for CNC and laser cutting.</p>
+
+        <h2>The build</h2>
+        <div class="stills build">
+            <figure>
+                <img src="media/build-1.jpg" alt="Inside the podium: buttons above, with an Arduino and a tangle of coloured wires on a wooden shelf" width="900" height="1200" loading="lazy">
+                <figcaption>Inside: the buttons, the Arduino and a lot of wire.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-2.jpg" alt="A bare wooden podium in a workshop, with buttons and one joystick fitted in the top" width="900" height="1200" loading="lazy">
+                <figcaption>Bare wood, with test fit.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-3.jpg" alt="A hand holding up a six-sided metal plate with round holes cut in it" width="900" height="1200" loading="lazy">
+                <figcaption>The metal plate for the top.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-7.jpg" alt="Me from behind at a cluttered workbench, soldering wires onto a joystick" width="900" height="1200" loading="lazy">
+                <figcaption>Me, soldering a joystick.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-4.jpg" alt="The orange lid of a laser cutter, with a laser warning sticker by the window" width="900" height="1200" loading="lazy">
+                <figcaption>The laser cutter.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-8.jpg" alt="The black and white patterned top lying on a workbench, with two joysticks fitted and the button holes still empty" width="900" height="1200" loading="lazy">
+                <figcaption>The top, with the joysticks in.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-5.jpg" alt="The striped top of the podium seen from above, with two joysticks and its buttons lit green, red, orange and yellow" width="900" height="1200" loading="lazy">
+                <figcaption>Buttons lit.</figcaption>
+            </figure>
+            <figure>
+                <img src="media/build-6.jpg" alt="The finished black and white striped podium, with a black cat walking behind it" width="900" height="1200" loading="lazy">
+                <figcaption>Finished, with cat.</figcaption>
+            </figure>
+        </div>
 
         <dl class="facts">
             <dt>What</dt><dd>An audience-controlled VJ podium and its visuals</dd>
