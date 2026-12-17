@@ -12,11 +12,13 @@ Serves https://truefiasco.org from GitHub Pages (branch `main`, root). Hand-writ
 | `services/` | Services index, and one page per service: `interactive/`, `consulting/`, `teaching/`. |
 | `work/media/` | The showreels. Homepage, 37 seconds: `showreel-short.mp4` (1080p), `showreel-short-small.mp4` (720p, for phones) and its poster. Work page, 90 seconds: `showreel.mp4`, `showreel-small.mp4` and its poster. |
 | `shared/site.css`, `shared/site.js` | Styles and the loop helper for the Work and Services pages. |
+| `tutorials/index.html` | The list of tutorials. |
 | `tutorials/tesseract/` | The interactive tutorial, driven by `framework/`. |
 | `tutorials/_template/` | The folder to copy for a new tutorial. Not published: its name starts with an underscore. |
 | `framework/` | What runs every tutorial. `framework/README.md` says how to write one. |
 | `booking/`, `admin/` | Booking flow and its admin page (Firebase). |
 | `404.html` | Not-found page. Uses root-relative links. |
+| `sitemap.xml`, `robots.txt` | The list of public pages for search engines, and the file that points to it. |
 
 ## Adding a project page
 
@@ -36,7 +38,14 @@ ffmpeg -nostdin -ss 36.5 -t 5 -i IN.MOV -an   -vf "libplacebo=tonemapping=bt.239
 
 ## Adding a tutorial
 
-Copy `tutorials/_template/` to `tutorials/<slug>/`, write `content.js`, and add a card to the Tutorials section of `index.html`. Every tutorial has the same shape: an overview, then Data, Programming and Art. The details are in `framework/README.md`.
+Copy `tutorials/_template/` to `tutorials/<slug>/`, write `content.js`, and add a card to `tutorials/index.html` and to the Tutorials section of `index.html`. Every tutorial has the same shape: an overview, then Data, Programming and Art. The details are in `framework/README.md`.
+
+## Every new page
+
+1. Give it a `<link rel="canonical">` with its full address, under the description.
+2. Add its address to `sitemap.xml`.
+
+A page that should stay out of search results gets `<meta name="robots" content="noindex">` instead, and stays out of the sitemap.
 
 ## Preview
 

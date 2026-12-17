@@ -1,0 +1,5 @@
+# Everyone is welcome. This file is here to point at the sitemap.
+User-agent: *
+Allow: /
+
+Sitemap: https://truefiasco.org/sitemap.xml

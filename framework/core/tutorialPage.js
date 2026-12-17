@@ -43,7 +43,7 @@ class TutorialPage {
       hotspots: window.TutorialHotspots || null,
       // { create(hooks) -> shader, controlConfig }. Leave out for a hero with no shader.
       shader: null,
-      tutorialsUrl: '../../#tutorials',
+      tutorialsUrl: '../',
       lessonsUrl: '../../services/teaching/',
       basePath: ''
     }, config);
