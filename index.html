@@ -597,6 +597,31 @@
             color: #4ecdc4;
         }
 
+        /* TESTIMONIALS */
+        .quotes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+            gap: 2rem;
+        }
+
+        .quotes blockquote {
+            margin: 0;
+            padding: 2rem;
+            border-left: 3px solid #4ecdc4;
+            border-radius: 0 20px 20px 0;
+            background: rgba(255, 255, 255, 0.05);
+            font-size: 1.15rem;
+            line-height: 1.8;
+        }
+
+        .quotes cite {
+            display: block;
+            margin-top: 1rem;
+            font-size: 0.95rem;
+            font-style: normal;
+            opacity: 0.8;
+        }
+
         .cards-3 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -1014,7 +1039,7 @@
                         <p style="opacity: 0.7; font-size: 0.9rem;">Click to start tutorial</p>
                     </div>
                 </a>
-                <p>A four-dimensional cube in TouchDesigner, in 14 sections: the data that drives it, the GLSL that rotates and projects it, and the look. The networks, parameters and shader code are on the page. It is not for absolute beginners: it is for people already familiar with the TouchDesigner interface. Allow about an hour.</p>
+                <p>A four-dimensional cube, or hypercube, in TouchDesigner, in 14 sections: the data that drives it, the GLSL that rotates and projects it, and the look. The networks, parameters and shader code are on the page. It is not for absolute beginners: it is for people already familiar with the TouchDesigner interface. Allow about an hour.</p>
             </div>
 
             <div class="tutorial-card">
@@ -1067,6 +1092,15 @@
                 
                 <button type="submit" class="submit-btn">Send message</button>
             </form>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="section">
+        <h2>What people said</h2>
+        <div class="quotes">
+            <blockquote>The stage looked amazing and your visuals were spot on. Such a mega send off, we couldn't have done it without your help.<cite>Pete Otter, OTTER</cite></blockquote>
+            <blockquote>What stood out to me is how much he genuinely cares about helping his students. He&rsquo;s incredibly patient, kind, and brings a level of knowledge in TouchDesigner that makes it seem almost second nature to him.<cite>Clara, on Superprof</cite></blockquote>
         </div>
     </section>
 
