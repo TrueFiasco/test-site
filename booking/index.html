@@ -82,12 +82,16 @@
             <!-- Step 3 -->
             <section class="step" id="step3" hidden>
                 <h2>3. Pick a time</h2>
+                <p id="selectedDateDisplay"></p>
+                <p class="note" id="zoneNote" hidden></p>
+                <p class="notice" id="timeNotice" role="alert" hidden></p>
                 <div class="times" id="timeOptions"></div>
             </section>
 
             <!-- Step 4 -->
             <section class="step" id="step4" hidden>
                 <h2>4. Your details</h2>
+                <p class="summary" id="summary" aria-live="polite"></p>
                 <form class="booking-form" id="bookingForm">
                     <div class="form-group">
                         <label for="name">Name</label>
@@ -121,6 +125,7 @@
                     <!-- Left empty by people. Programs that fill in every field give themselves away. -->
                     <input type="text" name="_gotcha" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
 
+                    <p class="notice" id="formError" role="alert" hidden></p>
                     <button type="submit" class="btn primary" id="submitBtn">Book this time</button>
                 </form>
             </section>
@@ -128,6 +133,8 @@
 
         <div class="result" id="doneMessage" tabindex="-1" hidden>
             <h2>Booked</h2>
+            <p id="doneText"></p>
+            <p id="doneNext"></p>
             <p id="doneUnsent" hidden>The booking is saved, but the notice to me may not have been sent. If you do not hear from me, <a href="../#contact">send a message</a>.</p>
             <div class="cta-row">
                 <a class="btn primary" href="../">Back to the homepage</a>
@@ -137,6 +144,7 @@
 
         <div class="result" id="failedMessage" tabindex="-1" hidden>
             <h2>That did not go through</h2>
+            <p id="errorText"></p>
             <div class="cta-row">
                 <button type="button" class="btn primary" id="tryAgain">Try again</button>
                 <a class="btn" href="../?subject=Booking#contact">Send a message</a>
