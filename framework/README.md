@@ -168,8 +168,45 @@ new TutorialPage({
 - **The overview.** The whole network with the three stages boxed and
   labelled Data, Programming and Art.
 
+## The text in the page
+
+The words of a tutorial live in `content.js` and JavaScript puts them on
+screen one section at a time. A program that reads the page without running
+JavaScript would find none of them. So the same words are also written into
+`index.html`, between two pairs of `tutorial-text` comments.
+
+After every change to a `content.js`, run this from the top of the site:
+
+```
+python _tools/tutorial_text.py
+```
+
+Then commit `index.html` along with `content.js`. To see whether any page is
+out of date without changing it:
+
+```
+python _tools/tutorial_text.py --check
+```
+
+- With JavaScript, nothing is different: the copy is hidden from the first
+  moment, its pictures are never fetched, and the tutorial runs as before.
+- Without JavaScript, the reader gets the whole tutorial as one plain page.
+- Do not edit between the comments. The next run replaces it.
+- Headings written inside a section are left out of the copy, because the
+  page hides them too (unless `showSubheadings` is on).
+- A section that shows a file from another site (the Tesseract shaders on
+  GitHub) has that file copied in when the script runs, so it needs the
+  internet. If the file changes on GitHub, run the script again.
+- A tutorial with `draft: true` is skipped.
+- The script reads `content.js` as plain values only: text, numbers, lists
+  and `{ }`. It stops and says which line if it meets anything else.
+- If the closing words in `buildEnding()` in `tutorialPage.js` change, change
+  `DEFAULT_ENDING` in the script to match.
+
 ## Checking a tutorial
 
 Open it from the local preview and walk through every section with the wheel,
 the arrow keys and the dots. `#section-5` on the end of the address opens
 section 5 directly.
+
+Run `python _tools/tutorial_text.py --check` before publishing.
